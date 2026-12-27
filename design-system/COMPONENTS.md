@@ -66,7 +66,7 @@ Label in `ui-strong` with a `micro` count, 6px apart. Unselected labels are `tex
 
 ### Sidebar item `5:206`
 
-At least 36px tall, padding 0/10px, 10px gap, `radius.sidebar-item`, label in `ui`.
+At least 38px tall, padding 0/10px, 12px gap, `radius.sidebar-item`, label in `body`.
 
 | Kind | Content | Default text |
 |---|---|---|
@@ -91,11 +91,11 @@ States: default, hover, current (`surface.current` fill), focus.
 
 ### Sidebar `8:43`
 
-240px wide and full height, `surface.subtle` fill, 1px `border.divider` on the right, padding 14/12px, 2px between items. It holds New chat, Search, the label "Recents" (`caption`, `text.muted`, padding 22/10/6/10px) and the chats. On a new chat, New chat is current. In a chat, that chat is current. Without chats, the label is hidden.
+21% of the window, between 240px and 300px wide. Full height, `surface.subtle` fill, 1px `border.divider` on the right, padding 16/14px, 2px between items. It holds New chat, Search, the label "Recents" (`caption`, `text.muted`, padding 28/10/6/10px) and the chats. On a new chat, New chat is current. In a chat, that chat is current. Without chats, the label is hidden.
 
 ### Chat header `8:45`
 
-52px tall, padding 0/16px, 8px gap. Toggle sidebar and the chat title in `title`. The title is "New chat" until a request is sent.
+52px tall, padding 0/20px, 8px gap. Toggle sidebar and the chat title in `title`. The title is "New chat" until a request is sent.
 
 ### Search dialog
 
@@ -127,7 +127,7 @@ Variants: recents, results, no match.
 - The input row is at least 54px tall, with 9px side padding and 6px gaps: Attach, input, then Send or Stop.
 - Input text is `body`: `text.default` when typed, `text.placeholder` when empty.
 - The placeholder is "Describe a task" on a new chat and "Ask a follow-up" in a chat.
-- The maximum width is 680px on a new chat and 880px in a chat.
+- The maximum width is 680px on a new chat and 840px in a chat.
 - An optional reply reference sits above the input row, 9px from the top and sides.
 
 Variants: Send or Stop, placeholder or typed text. Focus shows only the text cursor.
@@ -306,7 +306,7 @@ These stay as custom drawings in `foundation/assets/`, because they are part of 
 [Figma frame 10:1168](https://www.figma.com/design/9JyD5Kcff7ySrjIiahuAXV?node-id=10-1168) shows how the parts fit together at 1440 x 1080.
 
 - The sidebar is fixed. The main column stacks the chat header, the conversation and the composer.
-- Only the conversation scrolls. Its padding is 20/14/28/14px, and its content is centered.
-- The text column is 880px wide. Disclosure triggers are 900px wide, so they extend 10px past it on each side.
-- Space above each block: acknowledgment 26px, run summary 10px, run card 8px, response 18px, response actions 6px.
-- The composer area has 24px side padding and 22px below.
+- Only the conversation scrolls. Its padding is 20/22/28/22px, and its content is centered.
+- The text column is 840px wide. Disclosure triggers and the run card are 860px wide, so they extend 10px past it on each side.
+- Space above each block: next message 56px, acknowledgment 38px, run summary 10px, run card 8px, response 18px, response actions 6px.
+- The composer area has 32px side padding and 22px below. Below 1200px, both side paddings are 8px smaller.

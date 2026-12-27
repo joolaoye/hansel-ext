@@ -214,15 +214,19 @@ spacing:
   space-24: 24px
   space-26: 26px
   space-28: 28px
+  space-32: 32px
+  space-38: 38px
   space-40: 40px
   space-42: 42px
   space-52: 52px
+  space-56: 56px
   size:
-    sidebar-width: 240px
+    sidebar-width: 300px
+    sidebar-min-width: 240px
     header-height: 52px
     address-bar-height: 46px
     viewer-footer-min-height: 52px
-    conversation-max-width: 880px
+    conversation-max-width: 840px
     composer-max-width-new: 680px
     composer-row-min-height: 54px
     preview-small-width: 280px
@@ -300,9 +304,9 @@ motion:
 components:
   sidebar-item:
     textColor: "{colors.text.default}"
-    typography: "{typography.ui}"
+    typography: "{typography.body}"
     rounded: "{rounded.sidebar-item}"
-    height: "{spacing.size.control-md}"
+    height: "{spacing.size.control-lg}"
   sidebar-item-hover:
     backgroundColor: "{colors.surface.muted}"
   sidebar-item-chat:
@@ -597,7 +601,7 @@ Product text uses weights 400 and 500. Weight 600 appears only on recorded pages
 
 - The new-chat greeting is 26px.
 - Assistant messages are 16px with a line height of 1.6. User messages and the composer are 15px at 1.5.
-- Interface rows are 14px. Weight 500 marks a title or the active item.
+- Interface rows are 14px, except in the sidebar, where they are 15px. Weight 500 marks a title or the active item.
 - Details, captions, notes and text buttons are 13px.
 - Counts, step markers, citations and tooltips are 12px.
 
@@ -605,16 +609,18 @@ Recorded pages scale their text from a base of 15px, or 17px when enlarged.
 
 ## Layout
 
-The app fills the window, with a minimum height of 560px. From left to right it has a 240px sidebar, a flexible main column, and a live browser panel that opens to 48% of the window during a run.
+The app fills the window, with a minimum height of 560px. From left to right it has a sidebar, a flexible main column, and a live browser panel that opens to 48% of the window during a run.
 
+- The sidebar is 21% of the window, between 240px and 300px.
 - The chat header and the live panel header are both 52px tall, so they line up.
 - The conversation scrolls between the chat header and the composer, which both stay in place.
-- The conversation is centered, up to 880px wide. The composer matches it in a chat and is up to 680px wide on a new chat.
+- The conversation is centered, up to 840px wide. The composer matches it in a chat and is up to 680px wide on a new chat.
 - User messages align right, up to 78% of the conversation width. Everything else aligns left.
-- Disclosure triggers extend 10px past the text column on both sides, so their labels line up with the prose.
+- Disclosure triggers extend 10px past the text column on both sides, so their labels line up with the prose. The open run card is as wide as its trigger.
+- An answer starts 38px below the message, and the next message 56px below the last answer.
 - The run card grows to fit its tab. The response and its actions follow 18px below it, and nothing overlaps.
 - The run card shows the timeline (`flex: 1 1 190px`) beside the page viewer (`flex: 5 1 480px`). They stack when the card is too narrow for both.
-- The recorded page area is `clamp(380px, 100vh - 596px, 560px)` tall.
+- The recorded page area is `clamp(380px, 100vh - 608px, 560px)` tall.
 - At 900px and below, the sidebar is hidden and the live panel moves above the chat, at 48% of the height. At 700px and below, the timeline is at most 260px tall and scrolls.
 
 `space-*` tokens are named by pixel value. The most common gap is 8px. Fixed sizes are under `spacing.size` and line widths under `spacing.border-width`.

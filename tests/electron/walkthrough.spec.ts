@@ -208,6 +208,24 @@ test('the app fits its smallest window, and wheeling past the end moves only the
   await expect(button(page, 'New chat')).toBeInViewport({ ratio: 1 })
 })
 
+for (const [width, height] of [[1470, 922], [1440, 1080]] as const) {
+  test(`at ${width} by ${height}, the evidence is whole and the answer is in view`, async ({ open }) => {
+    const { page } = await open('extension')
+    await page.setViewportSize({ width, height })
+    await finish(page)
+    await summary(page).click()
+    await settle(page)
+    const [other, eighth, footer, answer, composer] = await Promise.all([
+      viewer(page).locator('[data-target=titles] li').first(), viewer(page).locator('[data-target=row-8]'),
+      button(page, 'Replay actions'), button(page, 'Citation 2'), page.getByRole('textbox')
+    ].map(async item => (await item.boundingBox())!))
+    // The longest title stays on one line, above the replay controls.
+    expect(eighth!.height).toBeCloseTo(other!.height, 0)
+    expect(eighth!.y + eighth!.height).toBeLessThanOrEqual(footer!.y)
+    expect(answer!.y + answer!.height).toBeLessThan(composer!.y)
+  })
+}
+
 test('narrow activity rows show their whole text', async ({ open }) => {
   const { page } = await open('extension')
   await page.setViewportSize({ width: 1024, height: 664 })

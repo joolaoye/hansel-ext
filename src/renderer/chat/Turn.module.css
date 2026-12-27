@@ -1,7 +1,7 @@
-/* Disclosure triggers fill the column. Everything else sits 10px inside it. */
+/* Disclosure triggers and the run card fill the column. Everything else sits 10px inside it. */
 .turn > *, .browsing > * { margin-inline: var(--space-10); }
-.turn + .turn { margin-top: var(--space-28); }
-.turn > .browsing, .turn > .summary, .browsing > :first-child { margin-inline: 0; }
+.turn + .turn { margin-top: var(--space-56); }
+.turn > .browsing, .turn > .summary, .turn > .run, .browsing > :first-child { margin-inline: 0; }
 .turn p { margin-block: 0; }
 
 .turn .prompt {
@@ -22,7 +22,7 @@
   font: var(--typography-caption-quote);
 }
 .turn .acknowledgment {
-  margin-top: var(--space-26);
+  margin-top: var(--space-38);
   font: var(--typography-assistant-message);
   animation: reveal var(--motion-transition-message-reveal);
 }
@@ -32,7 +32,7 @@
   gap: var(--space-9);
   min-height: var(--size-control-lg);
   /* Centers the word where the acknowledgment will appear. */
-  margin-top: var(--space-20);
+  margin-top: var(--space-32);
   color: var(--color-semantic-text-muted);
   animation: appear var(--motion-transition-fade-in);
 }
@@ -42,7 +42,7 @@
 .summary { margin-top: var(--space-10); }
 .card { padding-top: var(--space-8); animation: appear var(--motion-transition-fade-in); }
 .turn .note { margin-top: var(--space-10); color: var(--color-semantic-text-muted); font: var(--typography-ui); }
-.prompt ~ .note:nth-child(2) { margin-top: var(--space-26); }
+.prompt ~ .note:nth-child(2) { margin-top: var(--space-38); }
 
 .response {
   display: flex;

@@ -280,7 +280,7 @@
 }
 
 .viewerViewport {
-  height: clamp(380px, calc(100vh - 596px), 560px);
+  height: clamp(380px, calc(100vh - 608px), 560px);
   min-height: 0;
   position: relative;
 }

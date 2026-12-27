@@ -96,9 +96,11 @@ function Response({ run, viewerOpen, onToggleViewer, onCitation, renderRunCard, 
           Visited {pages} pages, <strong>{failures} failed {failures === 1 ? 'attempt' : 'attempts'}</strong>
         </DisclosureTrigger>
       </div>
-      <Fold open={viewerOpen} instant={instant}>
-        <div className={styles.card}>{renderRunCard()}</div>
-      </Fold>
+      <div className={styles.run}>
+        <Fold open={viewerOpen} instant={instant}>
+          <div className={styles.card}>{renderRunCard()}</div>
+        </Fold>
+      </div>
       <div className={styles.response}>
         {run.claims.map(({ text, citation }, index) => (
           <span key={index} className={styles.claim}>
