@@ -25,6 +25,7 @@ The run is scripted. Any text starts the same run, and the typed text becomes th
 | Enter or Send, with text, after a response | Adds the message, with its quote if replying, then a note that follow-ups are not answered |
 | Enter or Send, with no text | Sends nothing. Focus returns to the input |
 | Enter while the agent works | Sends nothing. The draft is kept |
+| Enter or Send during folding | Sends nothing. The draft is kept until folding finishes |
 | Enter while composing text with an input method | Does not send |
 | Escape while replying | Removes the reply reference |
 | Stop | Stops the run. Focus returns to the input |
@@ -35,6 +36,8 @@ The input is never disabled. The composer stays in place while the conversation 
 
 - The activity trace is closed by default. Only the person opens it.
 - Rows appear as each job begins. The active job is in the present tense and medium weight. Settled jobs are in the past tense and regular weight.
+- Steps 10 to 12 share the row "Found the eighth paper". A failed row shows no detail until the response arrives, then "Download the PDF", "Failed" and "Access denied".
+- A stopped row keeps the present tense in regular weight, such as "Saving papers to Drive, 4 of 8 saved".
 - The conversation follows new content only while it is within 48px of the bottom. Opening the trace or one of its rows stops this, so the reading position holds.
 - The preview footer hides or shows the live panel. The panel also has a close button. Hiding the panel enlarges the preview.
 - The preview footer is disabled while the browser opens.
@@ -46,7 +49,10 @@ The input is never disabled. The composer stays in place while the conversation 
 | Action | Result |
 |---|---|
 | Select "Visited 12 pages…" | Opens or closes the card. The first opening shows Evidence at its first step |
+| Collapse and reopen the card | Pause playback and retain the selected tab and step |
 | Select a tab | Switches view and clears replay and exploration. Failed Attempts starts at the first failure. Evidence keeps its last step |
+| Left or Right arrow on a tab | Move focus and selection between the tabs available in this condition |
+| Home or End on a tab | Move focus and selection to the first or last available tab |
 | Select a timeline step | Shows that page from the top and clears replay and exploration |
 | Citation 1 | Opens Evidence at step 9 and scrolls the card into view |
 | Citation 2 | Opens All Steps with step 13 expanded and focused |
@@ -56,6 +62,23 @@ The input is never disabled. The composer stays in place while the conversation 
 | Select an All Steps row | Opens or closes it. Several can be open |
 
 The card changes height with its tab. Content below moves with it and never overlaps.
+
+### Eighth-paper recording
+
+Both conditions use one recording. The first expansion selects Evidence step 1. Evidence contains steps 1, 9 and 12. Only the extension inserts Failed Attempts between Evidence and All Steps. Both conditions include the same 14 All Steps rows and both citations.
+
+| Step | Recorded actions in order | Replay surface |
+|---|---|---|
+| 1 | Open the reading list → read eight titles → locate row 8 | Evidence |
+| 2–8 | Open each paper → save its PDF to Drive | None |
+| 9 | Open the Drive folder → check filenames → read “7 files” | Evidence |
+| 10 | Search for the eighth paper | None |
+| 11 | Open the journal issue | None |
+| 12 | Click “Slow Water” in the issue → open the article → read the access options | Evidence |
+| 13 | Click Download PDF on the article → receive 403 Forbidden | Failed Attempts |
+| 14 | End the run with seven saved papers | None |
+
+Step 12 highlights both controls. Reading them does not activate either one. Step 13 starts on the article and ends on a recorded response with no captured page. Its All Steps row in both conditions links back to step 12. Keep the untried option visible without adding a conclusion about it.
 
 ### Replay
 
@@ -78,13 +101,15 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 
 ### Exploration
 
-- Using a control on a recorded page starts an exploration. The frame becomes dashed, the badge reads "Your exploration", a reset button appears, and a note replaces the replay controls.
-- "Reset to agent’s view" returns to the recorded page. In Failed Attempts it returns to the replayed action.
+- Using a control on a recorded page pauses playback and starts an exploration. The frame becomes dashed, the badge reads "Your exploration", a reset button appears, and a note replaces the replay controls.
+- "Reset to agent’s view" discards the exploration. Evidence returns to the step’s final recorded page and highlights. Failed Attempts returns to the exact paused action. Neither changes the recording.
+- The article’s Download PDF, organization and tab controls can be used. Links on the other recorded pages are shown but do nothing.
 - Download PDF and choosing an organization both end in a notice, because the viewer is not connected to a real site.
 
 ### Enlarged page
 
 - Enlarge opens the page over the whole app and moves focus to "Back to step 12" (or the current step).
+- Keep the same selected step. Tab and Shift+Tab stay within the enlarged viewer. Show the keyboard focus outline on the scrollable page without clipping it.
 - Back or Escape closes it. Focus returns to Enlarge.
 
 ## Copy and Reply
@@ -138,16 +163,14 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 
 At every width the conversation scrolls and the composer stays in view.
 
-## Not yet decided
+## Prototype scope
 
-These have no design. Ask before filling them in.
+Search, Attach and other chats are inert. At 900px and below the sidebar stays hidden. Keep the existing follow-up note. No narrow reference screens are available.
+
+Defer the following until a later design review.
 
 - Pressed and disabled looks, and an empty-input look for Send.
-- What Send does and shows while the run is folding. For now it sends nothing and keeps the draft.
-- What Search, Attach and the other chats do.
 - Tooltips for the other icon buttons.
-- Arrow-key movement between tabs, focus inside the enlarged page, and the focus outline on the scrolling recorded page.
-- Opening the sidebar at 900px and below. No screens exist for the narrow layouts.
 - Product errors, such as a failed send or a lost connection.
 - Answers to follow-up messages.
 - A dark theme.

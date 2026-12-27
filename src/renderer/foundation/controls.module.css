@@ -1,0 +1,56 @@
+.icon {
+  --control-size: var(--size-control-sm);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--control-size);
+  height: var(--control-size);
+  border-radius: var(--radius-control);
+}
+.icon[data-size='36'] { --control-size: var(--size-control-md); }
+.icon[data-size='38'] { --control-size: var(--size-control-lg); }
+.icon[data-round] { border-radius: var(--radius-full); }
+.icon:hover { background: var(--color-semantic-surface-muted); }
+
+.text {
+  position: relative;
+  color: var(--color-semantic-text-link);
+  font: var(--typography-caption-strong);
+  white-space: nowrap;
+}
+.text::after {
+  content: '';
+  position: absolute;
+  inset: 17px 0 auto;
+  height: var(--border-width-hairline);
+  background: var(--color-semantic-link-underline);
+}
+.text:hover::after { background: var(--color-semantic-link-underline-hover); }
+
+.panel {
+  padding: var(--space-11) var(--space-14);
+  border-radius: var(--radius-panel);
+  background: var(--color-semantic-surface-muted);
+  font: var(--typography-caption);
+}
+/* The label column fits the longest label in this panel. */
+.panel dl {
+  display: grid;
+  grid-template-columns: minmax(64px, max-content) minmax(0, 1fr);
+  gap: var(--space-5) var(--space-14);
+  margin: 0;
+}
+.panel dl > div { display: contents; }
+.panel dt { color: var(--color-semantic-text-muted); }
+.panel dd { margin: 0; overflow-wrap: anywhere; }
+.panel strong {
+  margin-right: var(--space-6);
+  color: var(--color-semantic-text-error);
+  font: var(--typography-caption-strong);
+}
+.link { padding-top: var(--space-9); }
+
+.icon:focus-visible, .text:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-semantic-border-focus);
+  outline-offset: var(--space-2);
+}

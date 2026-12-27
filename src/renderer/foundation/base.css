@@ -1,0 +1,39 @@
+@font-face {
+  font-family: Geist;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-weight: 100 900;
+  src: url('@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  font-weight: 200 900;
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2') format('woff2');
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--color-semantic-surface-default);
+  color: var(--color-semantic-text-default);
+  font: var(--typography-body);
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+button, input { color: inherit; font: inherit; }
+button { background: none; padding: 0; border: 0; }
+button:enabled { cursor: pointer; }
+:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-semantic-border-focus);
+  outline-offset: var(--space-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
