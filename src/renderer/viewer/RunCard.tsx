@@ -2,6 +2,7 @@ import { type KeyboardEvent, useCallback, useEffect, useId, useMemo, useRef } fr
 import { createPortal } from 'react-dom'
 import type { RunCardProps } from '../contracts'
 import { DetailPanel, IconButton, TextButton, type Detail } from '../foundation/controls'
+import { sentence } from '../foundation/text'
 import { counts, type ActionFrame, type Evidence, type RunRecord, type StepRecord } from '../../shared/run'
 import { replayFrame } from '../../shared/replay'
 import type { Tab } from '../../shared/study'
@@ -14,10 +15,6 @@ import expandIcon from '../foundation/assets/expand.svg'
 import pauseIcon from '../foundation/assets/pause.svg'
 import playIcon from '../foundation/assets/play.svg'
 import styles from './RunCard.module.css'
-
-function withPeriod(text: string): string {
-  return text.endsWith('.') ? text : text + '.'
-}
 
 function tabCount(run: RunRecord, tab: Tab): number {
   const summary = counts(run)
@@ -52,11 +49,11 @@ function buildDetailRows(step: StepRecord): Detail[] {
     ]
   }
   if (step.kind === 'end') {
-    return [{ label: 'Result', value: withPeriod(step.outcome) }]
+    return [{ label: 'Result', value: sentence(step.outcome) }]
   }
   return [
     { label: 'Page', value: step.after.address },
-    { label: 'Result', value: withPeriod(step.outcome) }
+    { label: 'Result', value: sentence(step.outcome) }
   ]
 }
 
@@ -220,8 +217,6 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
     dispatch({ type: 'select-tab', tab: nextTab })
     tabRefs.current[nextTab]?.focus()
   }
-
-  if (!state.open) return null
 
   const renderViewer = (isEnlarged: boolean) => {
     if (!activeStep || !activeFrame) return null

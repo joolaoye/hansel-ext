@@ -163,13 +163,9 @@ function DevApp() {
         </div>
       </header>
 
-      <RunCard
-        run={eighthPaper}
-        tabs={tabs}
-        state={state}
-        dispatch={dispatch}
-        PageView={RecordedPage}
-      />
+      {state.open && (
+        <RunCard run={eighthPaper} tabs={tabs} state={state} dispatch={dispatch} PageView={RecordedPage} />
+      )}
 
       <section aria-label="Recorded page gallery" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <h2 style={{ margin: '16px 0 0', font: 'var(--typography-title)' }}>Recorded Page Gallery</h2>

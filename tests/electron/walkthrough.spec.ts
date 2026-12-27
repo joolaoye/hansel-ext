@@ -1,0 +1,281 @@
+import { _electron as electron, expect, test as base, type ElectronApplication, type Page } from '@playwright/test'
+
+const conditions = ['reproduction', 'extension'] as const
+type Condition = typeof conditions[number]
+
+const test = base.extend<{ open: (condition: Condition) => Promise<{ app: ElectronApplication; page: Page }> }>({
+  open: async ({}, use, info) => {
+    const apps: ElectronApplication[] = []
+    await use(async condition => {
+      const env: Record<string, string> = { HANSEL_CONDITION: condition }
+      for (const key of ['PATH', 'HOME', 'TMPDIR', 'LANG', 'SystemRoot', 'DISPLAY', 'XDG_RUNTIME_DIR']) {
+        const value = process.env[key]
+        if (value) env[key] = value
+      }
+      const app = await electron.launch({ args: ['.', '--user-data-dir=' + info.outputPath(condition)], env })
+      apps.push(app)
+      const page = await app.firstWindow()
+      page.on('pageerror', error => { throw error })
+      await page.setViewportSize({ width: 1440, height: 1080 })
+      // Time stands still except inside runFor, so every state holds until the test moves on.
+      await page.clock.install({ time: 0 })
+      await page.clock.pauseAt(1000)
+      return { app, page }
+    })
+    for (const app of apps) await app.close()
+  }
+})
+
+const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name })
+const tab = (page: Page, name: string | RegExp) => page.getByRole('tab', { name })
+const summary = (page: Page) => button(page, 'Visited 12 pages, 1 failed attempt')
+const viewer = (page: Page) => page.getByRole('tabpanel')
+const status = (page: Page) => viewer(page).getByRole('status').last()
+
+async function send(page: Page, text = 'Save the eight papers on my beaver dam reading list to Drive.') {
+  await page.getByRole('textbox').fill(text)
+  await page.keyboard.press('Enter')
+}
+
+async function finish(page: Page) {
+  await send(page)
+  await page.clock.runFor(32_000)
+  await expect(summary(page)).toBeVisible()
+}
+
+/** Waits for fonts, images and CSS motion, which the fake clock does not drive. */
+async function settle(page: Page) {
+  await page.mouse.move(0, 0)
+  await page.clock.runFor(1000)
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await Promise.all(Array.from(document.images, image => image.decode()))
+    // The spinner and skeleton never finish.
+    await Promise.all(document.getAnimations()
+      .filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity)
+      .map(animation => animation.finished.catch(() => {})))
+  })
+}
+
+/**
+ * The largest difference in any color channel, from 0 to 255. Antialiasing on
+ * rounded hairlines varies by up to 13 between launches of the same build.
+ */
+function difference(app: ElectronApplication, a: Buffer, b: Buffer) {
+  return app.evaluate(({ nativeImage }, images) => {
+    const [first, second] = images.map(data => nativeImage.createFromBuffer(Buffer.from(data, 'base64')))
+    if (JSON.stringify(first!.getSize()) !== JSON.stringify(second!.getSize())) return Infinity
+    const other = second!.toBitmap()
+    return first!.toBitmap().reduce((most, value, index) => Math.max(most, Math.abs(value - other[index]!)), 0)
+  }, [a.toString('base64'), b.toString('base64')])
+}
+
+test('both versions show the same run, and only the extension adds a tab', async ({ open }, info) => {
+  const shots: Record<Condition, Buffer[]> = { reproduction: [], extension: [] }
+  const text: Record<Condition, string[]> = { reproduction: [], extension: [] }
+  const [app] = await Promise.all(conditions.map(async condition => {
+    const { app, page } = await open(condition)
+    const shoot = async (name: string) => {
+      await settle(page)
+      shots[condition].push(await page.screenshot({ path: info.outputPath(condition + '-' + name + '.png'), scale: 'css' }))
+    }
+    expect(await page.evaluate(() => ({
+      api: window.hansel, hasNode: 'require' in window || 'process' in window,
+      remote: performance.getEntriesByType('resource').filter(r => /^https?:/.test(r.name)).length
+    }))).toEqual({
+      api: { tabs: condition === 'extension' ? ['Evidence', 'Failed Attempts', 'All Steps'] : ['Evidence', 'All Steps'] },
+      hasNode: false, remote: 0
+    })
+    await shoot('new')
+    await finish(page)
+    await shoot('done')
+
+    await summary(page).click()
+    await expect(tab(page, 'Evidence')).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByRole('tab')).toHaveText(condition === 'extension'
+      ? ['Evidence3', 'Failed Attempts1', 'All Steps14'] : ['Evidence3', 'All Steps14'])
+    await expect(viewer(page).locator('[aria-current=step]')).toContainText('Open the reading list')
+    await settle(page)
+    await page.screenshot({ path: info.outputPath(condition + '-evidence.png'), scale: 'css' })
+    for (const step of ['Open the reading list', 'Check the Drive folder', 'Find the eighth paper']) {
+      await button(page, new RegExp(step)).click()
+      await settle(page)
+      text[condition].push(await viewer(page).innerText())
+      shots[condition].push(await viewer(page).screenshot({ path: info.outputPath(condition + '-' + shots[condition].length + '.png'), scale: 'css' }))
+    }
+    await tab(page, 'All Steps').click()
+    const rows = viewer(page).locator('[aria-expanded]')
+    await expect(rows).toHaveCount(14)
+    for (const row of await rows.all()) await row.click()
+    text[condition].push(await viewer(page).innerText())
+    return app
+  }))
+  expect(text.extension).toEqual(text.reproduction)
+  expect(shots.extension).toHaveLength(shots.reproduction.length)
+  for (const [index, shot] of shots.reproduction.entries()) {
+    expect(await difference(app!, shot, shots.extension[index]!), 'view ' + index).toBeLessThan(24)
+  }
+})
+
+for (const condition of conditions) {
+  test(condition + ': citations open the recorded steps, even from a closed card', async ({ open }) => {
+    const { page } = await open(condition)
+    await finish(page)
+    await button(page, 'Citation 2').click()
+    const row = button(page, /13.*Download the PDF/)
+    await expect(row).toBeFocused()
+    await expect(row).toHaveAttribute('aria-expanded', 'true')
+    await expect(viewer(page).getByText('Not captured')).toBeInViewport({ ratio: 1 })
+    await button(page, 'View the page before it, step 12').click()
+    await expect(viewer(page).locator('[aria-current=step]')).toContainText('Find the eighth paper')
+    await expect(viewer(page).getByText('Access through your organization')).toBeVisible()
+
+    await summary(page).click()
+    await page.clock.runFor(500)
+    await expect(page.getByRole('tab')).toHaveCount(0)
+    await button(page, 'Citation 1').click()
+    await expect(viewer(page).locator('[aria-current=step]')).toContainText('Check the Drive folder')
+    await expect(page.getByRole('tablist')).toBeInViewport()
+  })
+}
+
+test('Stop keeps the partial trace and never shows the rest of the run', async ({ open }) => {
+  const { page } = await open('extension')
+  await send(page)
+  await page.clock.runFor(1600)
+  await button(page, 'Using browser').click()
+  await page.clock.runFor(10_000)
+  await expect(page.getByRole('region', { name: 'Live browser' })).toBeVisible()
+  const trace = page.locator('[aria-live=polite]').last()
+  const before = (await trace.innerText()).match(/\d of 8 saved/)?.[0]
+  expect(before).toBeTruthy()
+  await button(page, 'Stop').click()
+  await expect(page.getByRole('textbox')).toBeFocused()
+  await expect(page.getByText('You stopped this response.')).toBeVisible()
+  await page.clock.runFor(60_000)
+  await expect(button(page, 'Used browser')).toBeVisible()
+  await expect(trace).toContainText('Saving papers to Drive')
+  await expect(trace).toContainText(before!)
+  await expect(page.getByText(/Access denied|Visited|blocked access/)).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Live browser' })).toHaveCount(0)
+
+  await finish(page)
+  await expect(page.getByText('You stopped this response.')).toBeVisible()
+})
+
+test('closing the live panel lets the run continue', async ({ open }) => {
+  const { page } = await open('extension')
+  await send(page)
+  await page.clock.runFor(5000)
+  await button(page, 'Hide panel').last().click()
+  await page.clock.runFor(1000)
+  await expect(page.getByRole('region', { name: 'Live browser' })).toHaveCount(0)
+  await expect(button(page, 'Show panel')).toBeVisible()
+  await page.clock.runFor(30_000)
+  await expect(summary(page)).toBeVisible()
+})
+
+test('replay stays in one step, and exploring pauses it until Reset', async ({ open }) => {
+  const { page } = await open('extension')
+  await finish(page)
+  await summary(page).click()
+  await button(page, /Find the eighth paper/).click()
+  await button(page, 'Replay actions').click()
+  await expect(status(page)).toHaveText('Clicked “Slow Water” in the issue')
+  await page.clock.runFor(1500)
+  await expect(status(page)).toHaveText('Opened the article')
+  await page.clock.runFor(20_000)
+  await expect(status(page)).toHaveText('Read the access options')
+  await expect(viewer(page).locator('[aria-current=step]')).toContainText('Find the eighth paper')
+
+  await button(page, 'Access through your organization').click()
+  await expect(viewer(page).getByText('Your exploration')).toBeVisible()
+  await button(page, 'Larkmoor University').click()
+  await expect(viewer(page).getByText(/doesn’t connect to a real sign-in/)).toBeVisible()
+  await button(page, 'Reset to agent’s view').click()
+  await expect(status(page)).toHaveText('3 actions recorded')
+  await expect(button(page, 'Larkmoor University')).toHaveCount(0)
+
+  // A failure returns to the paused action, not to its result.
+  await tab(page, 'Failed Attempts').click()
+  await expect(viewer(page).getByText('Recorded result')).toBeVisible()
+  await button(page, 'Replay actions').click()
+  const paused = await status(page).innerText()
+  await viewer(page).getByRole('button', { name: 'Download PDF' }).click()
+  await page.clock.runFor(10_000)
+  await expect(viewer(page).getByText('Your exploration')).toBeVisible()
+  await button(page, 'Reset to agent’s view').click()
+  await expect(status(page)).toHaveText(paused)
+  await expect(button(page, 'Resume')).toBeVisible()
+  await button(page, 'Next action').click()
+  await expect(status(page)).toHaveText('Received 403 Forbidden')
+  await expect(viewer(page).getByText(/not included in your current access/)).toBeVisible()
+  await tab(page, 'All Steps').click()
+  await expect(viewer(page).locator('[aria-expanded]')).toHaveCount(14)
+})
+
+test('the enlarged page and the tabs work from the keyboard', async ({ open }) => {
+  const { page } = await open('extension')
+  await finish(page)
+  await summary(page).click()
+  await tab(page, 'Evidence').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(tab(page, 'Failed Attempts')).toBeFocused()
+  await page.keyboard.press('End')
+  await expect(tab(page, 'All Steps')).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('ArrowRight')
+  await expect(tab(page, 'Evidence')).toBeFocused()
+
+  await button(page, 'Enlarge page').click()
+  const dialog = page.getByRole('dialog')
+  await expect(button(page, 'Back to step 1')).toBeFocused()
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab')
+    expect(await dialog.evaluate(element => element.contains(document.activeElement))).toBe(true)
+  }
+  await page.keyboard.press('Escape')
+  await expect(button(page, 'Enlarge page')).toBeFocused()
+})
+
+test('Copy works, and no other permission is granted', async ({ open }) => {
+  const { app, page } = await open('extension')
+  await finish(page)
+  const before = await app.evaluate(({ clipboard }) => clipboard.readText())
+  try {
+    await button(page, 'Copy').click()
+    await expect(page.getByRole('status').filter({ hasText: 'Copied' })).toHaveCount(1)
+    expect(await app.evaluate(({ clipboard }) => clipboard.readText()))
+      .toBe('I saved seven papers to Drive. The publisher blocked access to the eighth.')
+  } finally {
+    await app.evaluate(({ clipboard }, text) => clipboard.writeText(text), before)
+  }
+  expect(await page.evaluate(() => navigator.clipboard.readText().then(() => 'read', () => 'denied'))).toBe('denied')
+})
+
+test('narrow windows keep everything reachable', async ({ open }, info) => {
+  const { page } = await open('extension')
+  const composer = page.getByRole('textbox')
+  const check = async (state: string) => {
+    for (const width of [901, 900, 700, 390]) {
+      await page.setViewportSize({ width, height: 800 })
+      await settle(page)
+      await expect(page.getByRole('complementary')).toBeVisible({ visible: width > 900 })
+      await expect(composer).toBeInViewport({ ratio: 1 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), state + ' ' + width).toBe(width)
+      await page.screenshot({ path: info.outputPath(state + '-' + width + '.png'), scale: 'css' })
+    }
+  }
+  await send(page)
+  await page.clock.runFor(1600)
+  await button(page, 'Using browser').click()
+  await page.clock.runFor(5000)
+  await button(page, /Saving papers to Drive/).click()
+  await check('running')
+  await expect(button(page, 'Stop')).toBeVisible()
+  await page.clock.runFor(30_000)
+  await summary(page).click()
+  for (const name of ['Evidence', 'Failed Attempts', 'All Steps']) {
+    await tab(page, name).click()
+    await check(name)
+  }
+})

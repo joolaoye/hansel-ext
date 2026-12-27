@@ -1,3 +1,3 @@
 import { defineConfig } from '@playwright/test'
 
-export default defineConfig({ testDir: './tests/electron', workers: 1 })
+export default defineConfig({ testDir: './tests/electron', fullyParallel: true, workers: 4 })

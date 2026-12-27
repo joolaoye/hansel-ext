@@ -88,7 +88,7 @@ test('the refusal stays out of the interface until its result arrives', () => {
 test('other panels show the page, then its result', () => {
   const page = { label: 'Page', value: 'drive.example/beaver-dam-reading-list' }
   expect(rows(acted(1, 1))[0]?.panel).toEqual([page])
-  expect(rows(completed(1))[0]?.panel).toEqual([page, { label: 'Result', value: 'Read eight titles' }])
+  expect(rows(completed(1))[0]?.panel).toEqual([page, { label: 'Result', value: 'Read eight titles.' }])
 })
 
 test('the live view follows actions, and a response keeps the last page name', () => {

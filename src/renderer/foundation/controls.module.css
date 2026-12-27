@@ -28,6 +28,7 @@
 .text:hover::after { background: var(--color-semantic-link-underline-hover); }
 
 .panel {
+  container-type: inline-size;
   padding: var(--space-11) var(--space-14);
   border-radius: var(--radius-panel);
   background: var(--color-semantic-surface-muted);
@@ -47,6 +48,12 @@
   margin-right: var(--space-6);
   color: var(--color-semantic-text-error);
   font: var(--typography-caption-strong);
+}
+/* Beside the live panel the chat can be too narrow for two columns. */
+@container (width < 240px) {
+  .panel dl { display: block; }
+  .panel dl > div { display: block; }
+  .panel dl > div + div { margin-top: var(--space-5); }
 }
 .link { padding-top: var(--space-9); }
 

@@ -1,15 +1,15 @@
 # HANSEL-ext
 
-This foundation renders the collapsed, completed conversation for visual review. The composer accepts a draft so you can check focus and typography. The remaining controls are static. Run execution, interactive recorded pages and the viewer are pending integration.
+A research prototype that replays one scripted run, in which a web agent saves seven of eight papers. Send any text to start it. The run takes about 30 seconds, then the response links to the recorded evidence. Nothing connects to a real site.
 
 ## Local development
 
 Use Node 22.12 or later and npm on macOS or Linux. Install with `npm ci`, then run `npm run dev`. Electron downloads its runtime on first use. The built app runs offline with `npm run build` followed by `npm start`.
 
-The default condition is reproduction. Run `HANSEL_CONDITION=extension npm run dev` for the extension. The only difference is the tab list exposed by the sandboxed preload. Both collapsed previews should look identical. Invalid condition names fail at launch.
+The default condition is reproduction. Run `HANSEL_CONDITION=extension npm run dev` for the extension. The only difference is the tab list exposed by the sandboxed preload. Invalid condition names fail at launch.
 
-- `npm test` checks the fixture, replay boundaries, condition configuration and CSS token aliases.
-- `npm run test:electron` type-checks, builds and launches both conditions using Playwright. It compares desktop screenshots, checks the bridge and keyboard focus, and exercises narrow layouts. Screenshots are in `test-results/`.
+- `npm test` checks the fixture, runner, conversation, viewer, condition configuration and CSS token aliases.
+- `npm run test:electron` type-checks, builds and runs both conditions in Electron. It checks that they match apart from the added tab, and covers Stop, the live panel, citations, replay, exploration, Reset, keyboard focus, Copy and narrow layouts. Screenshots are in `test-results/`. It briefly replaces the clipboard's text.
 
 To check a renderer module by itself, run `npm run workbench -- --port 5181` and open its development page, such as `/viewer/dev.html`. These pages are not part of the Electron build.
 
@@ -17,7 +17,7 @@ To check a renderer module by itself, run `npm run workbench -- --port 5181` and
 
 Read [AGENTS.md](AGENTS.md), the linked handoff and [interaction decisions](design-system/INTERACTIONS.md#eighth-paper-recording) first.
 
-- The lead owns build configuration, the Electron main process and preload, shared contracts, renderer entry, foundation and integration tests. Replace the static preview at integration.
+- The lead owns build configuration, the Electron main process and preload, shared contracts, `src/renderer/App.tsx`, foundation and integration tests. `App.tsx` joins the conversation to the viewer.
 - The lead also owns `src/fixtures/`, `src/renderer/contracts.ts` and the shared controls in `src/renderer/foundation/`.
 - Run execution owns `src/runner/`. Consume one frozen recording. Emit ordered events through `RunSource`. Cancellation preserves only the emitted history.
 - Conversation owns `src/renderer/chat/` and `src/renderer/live/`. Hiding the live panel changes layout without cancelling the run.

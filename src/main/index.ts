@@ -22,8 +22,10 @@ function openWindow() {
 
 app.whenReady().then(() => {
   const local = session.defaultSession
-  local.setPermissionRequestHandler((_contents, _permission, respond) => respond(false))
-  local.setPermissionCheckHandler(() => false)
+  // Copy writes plain text to the clipboard. Nothing else is allowed, including reading it.
+  const allowed = (permission: string) => permission === 'clipboard-sanitized-write'
+  local.setPermissionRequestHandler((_contents, permission, respond) => respond(allowed(permission)))
+  local.setPermissionCheckHandler((_contents, permission) => allowed(permission))
   local.on('will-download', event => event.preventDefault())
   if (!devURL) {
     local.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] },

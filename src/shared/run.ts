@@ -45,8 +45,8 @@ export interface RecordedAction {
 /**
  * One activity row. Consecutive steps with the same job id share a row.
  * `active` is the present tense, kept if the run stops partway through.
- * A job whose step fails shows no detail until its result frame arrives. Then it
- * reads `settled`, "Failed" and the detail.
+ * A job that `fails` shows no detail until its result frame arrives. Then it reads
+ * `settled`, "Failed" and the detail.
  */
 export interface Job {
   readonly id: string
@@ -55,6 +55,7 @@ export interface Job {
   readonly detail: string
   /** Until the job settles, the detail reads "4 of 8 saved", counting completed steps. */
   readonly total?: number
+  readonly fails?: true
 }
 
 interface Step {

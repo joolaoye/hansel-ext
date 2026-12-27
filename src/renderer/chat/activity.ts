@@ -1,5 +1,6 @@
 import type { Job, RecordedResult } from '../../shared/run'
 import type { Detail } from '../foundation/controls'
+import { sentence } from '../foundation/text'
 import type { LiveStep, Turn } from './turn'
 
 export interface ActivityRow {
@@ -36,7 +37,7 @@ function panelRows({ job, steps }: Group, result: RecordedResult | null): Detail
   if (result) return [
     { label: 'Request', value: result.request },
     { label: 'Response', value: result.response },
-    { label: 'Message', value: '“' + result.message + '”' }
+    { label: 'Message', value: result.message }
   ]
   if (job.total !== undefined) return steps.flatMap(({ title, record }) => record
     ? [{ label: record.after?.kind === 'paper' ? record.after.author : title, value: record.outcome }]
@@ -45,7 +46,7 @@ function panelRows({ job, steps }: Group, result: RecordedResult | null): Detail
   const frame = step?.actions.at(-1)?.frame
   return [
     ...frame?.kind === 'page' ? [{ label: 'Page', value: frame.page.address }] : [],
-    ...step?.record ? [{ label: 'Result', value: step.record.outcome }] : []
+    ...step?.record ? [{ label: 'Result', value: sentence(step.record.outcome) }] : []
   ]
 }
 
@@ -59,10 +60,9 @@ export function activityRows({ steps, phase }: Pick<Turn, 'steps' | 'phase'>): A
     const settled = !active && !stopped
     const result = findResult(steps)
 
-    // The start event already carries the detail. Nothing marks a job that is about
-    // to fail except that its settled label is the step's own title, not the past
-    // tense. Its detail would give the refusal away. A stopped job never reached its own.
-    const early = !result && (stopped || (active && steps.some(step => step.title === job.settled)))
+    // The start event already carries the detail. Showing it early would give a
+    // refusal away, and a stopped job never reached its own.
+    const early = !result && (stopped || (active && job.fails))
 
     let detail: string | null = job.detail
     if (job.total !== undefined && !settled) {

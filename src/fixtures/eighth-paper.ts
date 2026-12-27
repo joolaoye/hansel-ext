@@ -75,7 +75,7 @@ const jobs = {
   check: { id: 'check', active: 'Checking the Drive folder', settled: 'Checked the Drive folder', detail: 'Seven PDFs' },
   find: { id: 'find', active: 'Finding the eighth paper', settled: 'Found the eighth paper', detail: 'Slow Water' },
   // A failed job never takes the past tense, which would read as a success.
-  download: { id: 'download', active: 'Downloading the PDF', settled: 'Download the PDF', detail: 'Access denied' }
+  download: { id: 'download', active: 'Downloading the PDF', settled: 'Download the PDF', detail: 'Access denied', fails: true }
 } as const satisfies Record<string, Job>
 
 const steps: StepRecord[] = []
