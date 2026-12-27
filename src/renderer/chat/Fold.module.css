@@ -1,0 +1,21 @@
+.fold {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  animation: open var(--motion-transition-fold);
+}
+.fold > div { min-height: 0; }
+.fold[data-instant] { animation: none; }
+.fold[data-closing] {
+  grid-template-rows: 0fr;
+  overflow: clip;
+  animation: close var(--motion-transition-fold);
+}
+@keyframes open {
+  from { grid-template-rows: 0fr; overflow: clip; }
+  to { grid-template-rows: 1fr; overflow: clip; }
+}
+@keyframes close {
+  from { grid-template-rows: 1fr; }
+  to { grid-template-rows: 0fr; }
+}
