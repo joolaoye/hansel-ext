@@ -170,9 +170,11 @@
 }
 
 .stepTitle {
-  color: var(--color-semantic-text-default);
+  color: var(--color-semantic-text-muted);
   font: var(--typography-ui-strong);
 }
+.stepButton:hover .stepTitle,
+.stepCard[data-selected='true'] .stepTitle { color: var(--color-semantic-text-default); }
 
 .failedLabel {
   color: var(--color-semantic-text-error);

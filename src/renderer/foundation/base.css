@@ -24,7 +24,7 @@ body {
   letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
 }
-button, input { color: inherit; font: inherit; }
+button, input, textarea { color: inherit; font: inherit; }
 button { background: none; padding: 0; border: 0; }
 button:enabled { cursor: pointer; }
 :focus-visible {

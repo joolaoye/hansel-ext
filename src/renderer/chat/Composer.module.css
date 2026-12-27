@@ -11,22 +11,28 @@
 .composer[data-new] { max-width: var(--size-composer-max-width-new); }
 .row {
   display: flex;
-  align-items: center;
+  /* The buttons stay on the last line as the text grows. */
+  align-items: flex-end;
   gap: var(--space-6);
   min-height: var(--size-composer-row-min-height);
-  padding-inline: var(--space-9);
+  padding: calc((var(--size-composer-row-min-height) - var(--size-control-lg)) / 2) var(--space-9);
 }
 /* No focus outline. The text cursor shows where typing goes. */
-.row input {
+.row textarea {
   flex: 1;
   min-width: 0;
-  padding: 0 var(--space-2);
+  /* Grows with the text, then scrolls after eight lines. */
+  field-sizing: content;
+  min-height: var(--size-control-lg);
+  max-height: min(8lh + var(--size-control-lg) - 1lh, 25vh);
+  padding: calc((var(--size-control-lg) - 1lh) / 2) var(--space-2);
   border: 0;
   outline: none;
   background: none;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  resize: none;
 }
-.row input::placeholder { color: var(--color-semantic-text-placeholder); opacity: 1; }
+.row textarea::placeholder { color: var(--color-semantic-text-placeholder); opacity: 1; }
 .action {
   display: grid;
   place-items: center;
@@ -43,18 +49,29 @@
   color: var(--color-semantic-text-muted);
   cursor: default;
 }
-.reply {
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  max-height: 25vh;
+  margin: 0;
+  padding: var(--space-9) var(--space-9) 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.file { max-width: min(100%, 260px); }
+.reply { margin: var(--space-9) var(--space-9) 0; }
+.reply, .file {
   display: flex;
   align-items: center;
   gap: var(--space-9);
-  margin: var(--space-9) var(--space-9) 0;
   padding: var(--space-2) var(--space-4) var(--space-2) var(--space-13);
   border-radius: var(--radius-round-control);
   background: var(--color-semantic-surface-muted);
   color: var(--color-semantic-text-secondary);
   font: var(--typography-caption);
 }
-.reply span {
+.reply span, .file span {
   flex: 1;
   min-width: 0;
   overflow: hidden;

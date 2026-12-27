@@ -21,6 +21,18 @@
   color: var(--color-semantic-text-quote);
   font: var(--typography-caption-quote);
 }
+.prompt .text { white-space: pre-wrap; }
+.files {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  color: var(--color-semantic-text-quote);
+  font: var(--typography-caption);
+  list-style: none;
+}
+.files li { display: flex; align-items: center; gap: var(--space-6); }
+.files span { min-width: 0; }
 .turn .acknowledgment {
   margin-top: var(--space-38);
   font: var(--typography-assistant-message);

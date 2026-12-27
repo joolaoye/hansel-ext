@@ -17,6 +17,8 @@ const test = base.extend<{ open: (condition: Condition) => Promise<{ app: Electr
       const page = await app.firstWindow()
       page.on('pageerror', error => { throw error })
       await page.setViewportSize({ width: 1440, height: 1080 })
+      // A shortcut pressed before the app is ready would be lost.
+      await page.getByRole('textbox').waitFor()
       // Time stands still except inside runFor, so every state holds until the test moves on.
       await page.clock.install({ time: 0 })
       await page.clock.pauseAt(1000)
@@ -187,6 +189,79 @@ test('Send is gray until there is text, in a new chat and after a response', asy
   await page.clock.runFor(32_000)
   await expect(summary(page)).toBeVisible()
   await expectEmpty()
+})
+
+test('the composer grows with its text, and only Enter alone sends', async ({ open }) => {
+  const { page } = await open('extension')
+  const input = page.getByRole('textbox')
+  const height = async () => Math.round((await input.boundingBox())!.height)
+  const composer = page.locator('footer > div').last()
+  expect((await composer.boundingBox())!.height).toBe(56)
+  await input.focus()
+  await page.keyboard.type('Save the eight papers')
+  const one = await height()
+  await page.keyboard.press('Shift+Enter')
+  await page.keyboard.type('on my list')
+  expect(await height()).toBe(one + 21)
+  for (let i = 0; i < 20; i++) await page.keyboard.press('Shift+Enter')
+  expect(await height()).toBe(one + 7 * 21)
+  await page.setViewportSize({ width: 390, height: 560 })
+  await expect(button(page, 'Send')).toBeInViewport({ ratio: 1 })
+  await expect(button(page, 'Attach')).toBeInViewport({ ratio: 1 })
+  await page.setViewportSize({ width: 1440, height: 1080 })
+
+  await page.keyboard.press('Enter')
+  await expect(input).toHaveValue('')
+  expect(await height()).toBe(one)
+  const message = page.getByRole('region', { name: 'Conversation' }).getByText('Save the eight papers')
+  expect(await message.innerText()).toBe('Save the eight papers\non my list')
+  await page.clock.runFor(32_000)
+  await expect(summary(page)).toBeVisible()
+})
+
+test('Attach picks files, which go out with the message', async ({ open }) => {
+  const { page } = await open('reproduction')
+  const file = (name: string) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('x') })
+  const pick = async (...names: string[]) => {
+    const chooser = page.waitForEvent('filechooser')
+    await button(page, 'Attach').click()
+    await (await chooser).setFiles(names.map(file))
+    await expect(page.getByRole('textbox')).toBeFocused()
+  }
+  const long = 'Slow Water, Beaver Dams and Late-Summer Streamflow, supplement.pdf'
+  await pick('Reading list.pdf', long)
+  const waiting = page.getByRole('list', { name: 'Files to send' }).getByRole('listitem')
+  await expect(waiting).toHaveCount(2)
+  await expect(button(page, 'Send')).toHaveAttribute('aria-disabled', 'true')
+  await button(page, 'Remove Reading list.pdf').click()
+  await expect(waiting).toHaveText([long])
+  await expect(page.getByRole('textbox')).toBeFocused()
+  // The same file can come back.
+  await pick('Reading list.pdf')
+  await expect(waiting).toHaveCount(2)
+  await page.setViewportSize({ width: 390, height: 800 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  await expect(button(page, 'Remove ' + long)).toBeInViewport({ ratio: 1 })
+
+  await send(page)
+  await expect(waiting).toHaveCount(0)
+  await expect(page.getByRole('list', { name: 'Attached files' }).getByRole('listitem')).toHaveText([long, 'Reading list.pdf'])
+  await page.clock.runFor(32_000)
+  await expect(summary(page)).toBeVisible()
+})
+
+test('Evidence steps are gray until they are selected', async ({ open }) => {
+  const { page } = await open('extension')
+  await finish(page)
+  await summary(page).click()
+  await settle(page)
+  const look = (name: string) => viewer(page).getByText(name, { exact: true }).evaluate(element => getComputedStyle(element).color)
+  const [selected, other] = [await look('Open the reading list'), await look('Check the Drive folder')]
+  expect(other).not.toBe(selected)
+  expect(await look('Find the eighth paper')).toBe(other)
+  await button(page, /Check the Drive folder/).click()
+  await settle(page)
+  expect([await look('Check the Drive folder'), await look('Open the reading list')]).toEqual([selected, other])
 })
 
 test('the app fits its smallest window, and wheeling past the end moves only the conversation', async ({ open }) => {
@@ -645,7 +720,7 @@ test('keyboard focus is always outlined and never clipped', async ({ open }) => 
         return { name: element.tagName + ' ' + (element.getAttribute('aria-label') ?? element.textContent), outline: style.outlineStyle + ' ' + style.outlineWidth, clipped }
       })
       if (focus.name.startsWith('BODY') || focus.name.startsWith('HTML')) break
-      if (focus.name.startsWith('INPUT')) continue
+      if (focus.name.startsWith('TEXTAREA')) continue
       seen.add(focus.name)
       expect(focus, name).toMatchObject({ outline: 'solid 2px', clipped: false })
     }

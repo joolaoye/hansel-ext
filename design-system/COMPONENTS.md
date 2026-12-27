@@ -9,12 +9,12 @@ The number after each component name is its Figma node ID. Color tokens are writ
 | Rule | Value |
 |---|---|
 | Hover | `surface.muted` fill. Applies to icon buttons, sidebar items, the Back button, the replay button and the preview card footer |
-| Text hover | Text and arrow turn `text.default`, with no fill. Applies to disclosure triggers and trace rows |
+| Text hover | Text and arrow turn `text.default`, with no fill. Applies to disclosure triggers, trace rows and unselected timeline steps |
 | Focus | 2px `border.focus` outline, 2px outside the control. Its corner radius is the control's radius plus 4px. The composer and search inputs have none |
-| No hover change | Send, Stop, citation, tab, timeline step |
+| No hover change | Send, Stop, citation, tab |
 | Disclosure arrow | Points right when closed and down when open, everywhere |
 | Failure | The word "Failed" or "failed attempt" in `text.error`, weight 500 |
-| Long text | Sidebar labels, addresses, tab names, the quoted reply and composer text stay on one line and end with an ellipsis |
+| Long text | Sidebar labels, addresses, tab names, the quoted reply and file names in the composer stay on one line and end with an ellipsis. Composer text and sent messages wrap |
 
 ## Controls
 
@@ -115,7 +115,7 @@ Variants: recents, results, no match.
 | Component | Look | Variants and options |
 |---|---|---|
 | Greeting `7:3` | `greeting`, centered, 28px above the composer | Text |
-| User message `7:7` | `surface.selected` fill, `text.on-user-message` in `body`, padding 11/18px, `radius.message` | Optional quote above the text: `caption-quote`, `text.quote`, 5px gap |
+| User message `7:7` | `surface.selected` fill, `text.on-user-message` in `body`, padding 11/18px, `radius.message` | Optional quote above the text: `caption-quote`, `text.quote`, 5px gap. Optional file names above that, in `caption`, `text.quote`, each with a 14px file icon |
 | Assistant message `7:21` | No container, `assistant-message` | Plain; with a citation 4px after each claim |
 | Response actions `7:53` | Two 32px icon buttons, 2px apart | Copy: default, copied (check icon, "Copied"), failed (copy icon, "Couldn’t copy") |
 | Thinking status `7:58` | Spinner and "Thinking" in `body`, `text.muted`, 9px gap, at least 38px tall | None |
@@ -125,11 +125,11 @@ Variants: recents, results, no match.
 ### Composer `7:220`
 
 - White fill, 1px `border.composer` outline, `radius.composer`, `shadow.composer`.
-- The input row is at least 54px tall, with 9px side padding and 6px gaps: Attach, input, then Send or Stop.
+- The input row is at least 54px tall, with 9px side padding and 6px gaps: Attach, input, then Send or Stop. The input grows to eight lines and the buttons stay on the last one.
 - Input text is `body`: `text.default` when typed, `text.placeholder` when empty.
 - The placeholder is "Describe a task" on a new chat and "Ask a follow-up" in a chat.
-- The maximum width is 680px on a new chat and 840px in a chat.
-- An optional reply reference sits above the input row, 9px from the top and sides.
+- The maximum width is 680px on a new chat and 888px in a chat.
+- An optional reply reference sits above the input row, 9px from the top and sides. Files to send come after it, in the same style, up to 260px wide each. Files are not in Figma yet.
 
 Variants: Send or Stop, placeholder or typed text. Focus shows only the text cursor.
 
@@ -206,9 +206,9 @@ The Failed Attempts tab can be removed for the reproduction version.
 
 ### Timeline step `10:103`
 
-`radius.card`. The button row has padding 9/10/9/8px and a 10px gap, with a step marker and a title in `ui-strong`. Steps are 6px apart.
+`radius.card`. The button row has padding 9/10/9/8px and a 10px gap, with a step marker and a title in `ui-strong`, `text.muted`. Steps are 6px apart.
 
-- **Selected:** `surface.selected` fill, filled marker, and a body in `caption`, `text.detail`, lined up with the title.
+- **Selected:** `surface.selected` fill, filled marker, the title in `text.default`, and a body in `caption`, `text.detail`, lined up with the title.
 - **Failed:** adds "Failed" after the title. When selected, the body shows "What the agent tried", "What got in the way" and a "View in All Steps" text button.
 - **Connector:** 1.5px `misc.timeline-connector`. Solid when the next step follows directly, dashed when steps were skipped, none after the last step.
 
@@ -286,10 +286,11 @@ Use [Lucide](https://lucide.dev/icons) for every interface icon, from the `lucid
 | arrow-up | 16 | 1.25 | Send |
 | maximize-2 (expand) | 16 | 1.25 | Enlarge |
 | globe, arrow-left, reply (reply-small) | 14 | 1.25 | Browser tab, Back button, reply reference |
+| file | 14 | 1.25 | Attached files. Not in Figma yet |
 | chevron-right, chevron-down | 12 | 1.5 | Closed and open disclosures |
 | chevron-left, chevron-right | 16 | 1.25 | Previous, Next |
 | x (close) | 16 | 1.25 | Hide panel, in `text.secondary`, and Close search |
-| x (close) | 12 | 1.5 | Remove reference |
+| x (close) | 12 | 1.5 | Remove reference, Remove file |
 | square (stop) | 12 | 1.5, filled | Stop |
 | chevron-left, chevron-right, rotate-cw (browser-controls) | 16, 16, 14 | 1.25 | Decorative browser buttons. `text.muted`, with forward in `misc.icon-inactive` |
 

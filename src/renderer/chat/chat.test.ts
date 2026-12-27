@@ -129,6 +129,17 @@ test('sending waits for the run and for folding, and keeps the draft', () => {
   expect(nextMessage({ ...done, draft: '  ' })).toBeNull()
 })
 
+test('files wait with the draft and go out with the message', () => {
+  const attached = reduceChat(newChat, { type: 'attach', names: ['a.pdf', 'b.pdf'] })
+  // Files alone do not send, because the message still needs words.
+  expect(nextMessage(attached)).toBeNull()
+  const more = reduceChat(reduceChat(attached, { type: 'attach', names: ['a.pdf'] }), { type: 'detach', index: 0 })
+  expect(more.files).toEqual(['b.pdf', 'a.pdf'])
+  const sent = send(more, 'Go', 1)
+  expect(sent.files).toEqual([])
+  expect(sent.turns[0]!.files).toEqual(['b.pdf', 'a.pdf'])
+})
+
 test('a message after a response gets a note, with its quote', () => {
   const done = reduceChat(emit(send(newChat, 'Go', 1), 1, events), { type: 'folded', id: 1 })
   const replied = send(reduceChat(done, { type: 'reply', text: 'I saved seven papers to Drive.' }), 'Why?', 2)

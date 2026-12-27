@@ -16,12 +16,12 @@ import { useFollow } from './useFollow'
 export function Conversation(props: ConversationProps) {
   const { chat, dispatch, title, hidden, focus, sidebarOpen, onToggleSidebar } = props
   const { source, PageView, viewerOpen, onToggleViewer, onCitation, onRun, renderRunCard } = props
-  const input = useRef<HTMLInputElement>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
   const previewFooter = useRef<HTMLButtonElement>(null)
   const controller = useRef<AbortController>(null)
   const nextId = useRef(0)
 
-  const { turns, draft, reply, panel } = chat
+  const { turns, draft, reply, files, panel } = chat
   const current = turns.at(-1)
   const phase = current?.phase
   const inChat = current !== undefined
@@ -104,7 +104,16 @@ export function Conversation(props: ConversationProps) {
         <footer className={styles.footer}>
           <p className={styles.greeting} aria-hidden={inChat || undefined}>What should we work on?</p>
           <Composer inputRef={input} inChat={inChat} working={working} draft={draft} reply={reply}
+            files={files}
             onDraft={text => dispatch({ type: 'draft', text })} onSend={send} onStop={stop}
+            onAttach={names => {
+              dispatch({ type: 'attach', names })
+              input.current?.focus()
+            }}
+            onDetach={index => {
+              dispatch({ type: 'detach', index })
+              input.current?.focus()
+            }}
             onRemoveReply={() => {
               dispatch({ type: 'reply', text: null })
               input.current?.focus()

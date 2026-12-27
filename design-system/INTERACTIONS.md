@@ -26,6 +26,8 @@ The run is scripted. Any text starts the same run, and the typed text becomes th
 | Enter or Send, with no text | Sends nothing. Send is gray until there is text. Focus returns to the input |
 | Enter while the agent works | Sends nothing. The draft is kept |
 | Enter or Send during folding | Sends nothing. The draft is kept until folding finishes |
+| Shift+Enter | Adds a line. The input grows to eight lines, or a quarter of the window, then scrolls |
+| Attach | Opens the file picker. Chosen files appear above the input, each with a Remove button, and focus returns to the input |
 | Enter while composing text with an input method | Does not send |
 | Escape while replying | Removes the reply reference |
 | Stop | Stops the run. Focus returns to the input |
@@ -138,7 +140,7 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 ## Hover and focus
 
 - Hover fills icon buttons, sidebar items, the Back button, the replay button and the preview footer with `surface.muted`. Disclosure triggers and trace rows only darken their text. Text buttons darken their underline.
-- Send, Stop, tabs, timeline steps and citations do not change on hover.
+- An unselected timeline step darkens its title. Send, Stop, tabs and citations do not change on hover.
 - Copy, Reply and Stop show a tooltip on hover and on keyboard focus.
 - Every control shows the 2px outline on keyboard focus, except the composer and search inputs. Their text cursor shows the focus.
 - Nothing may cut off a focus outline, including the lists that hold activity rows and All Steps rows.
@@ -186,7 +188,7 @@ At every width the conversation scrolls and the composer stays in view.
 
 ## Prototype scope
 
-Attach is inert. At 900px and below the sidebar stays hidden, so New chat and Search need their shortcuts. Keep the existing follow-up note. No narrow reference screens are available.
+Attach shows file names in the composer and the sent message. The files are never opened, and the scripted run ignores them. A message still needs text. At 900px and below the sidebar stays hidden, so New chat and Search need their shortcuts. Keep the existing follow-up note. No narrow reference screens are available.
 
 Defer the following until a later design review.
 

@@ -27,6 +27,8 @@ export interface Turn {
   readonly id: number
   readonly text: string
   readonly quote: string | null
+  /** Names of the files sent with the message. */
+  readonly files: readonly string[]
   readonly phase: Phase
   readonly acknowledgment: string | null
   readonly steps: readonly LiveStep[]
@@ -34,8 +36,10 @@ export interface Turn {
   readonly run: RunRecord | null
 }
 
-export function newTurn(id: number, text: string, phase: Phase, quote: string | null = null): Turn {
-  return { id, text, quote, phase, acknowledgment: null, steps: [], live: null, run: null }
+export function newTurn(
+  id: number, text: string, phase: Phase, quote: string | null = null, files: readonly string[] = []
+): Turn {
+  return { id, text, quote, files, phase, acknowledgment: null, steps: [], live: null, run: null }
 }
 
 /** The agent can still be stopped. */
