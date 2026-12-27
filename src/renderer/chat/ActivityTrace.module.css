@@ -38,7 +38,7 @@
 }
 .outcome strong { color: var(--color-semantic-text-error); font: var(--typography-ui-strong); }
 .arrow { flex: none; padding-left: var(--space-2); }
-.arrow img { display: block; }
+.arrow { color: var(--color-semantic-text-muted); }
 @container (width > 480px) {
   .action { flex: 1 1 0; min-width: 0; }
 }

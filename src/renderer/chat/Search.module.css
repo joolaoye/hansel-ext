@@ -51,7 +51,6 @@
   cursor: pointer;
 }
 .option[aria-selected='true'] { background: var(--color-semantic-surface-muted); }
-.option img { flex: none; }
 .text { flex: 1; min-width: 0; }
 .text > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .text small { color: var(--color-semantic-text-muted); font: var(--typography-caption); }

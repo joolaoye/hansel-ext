@@ -1,8 +1,7 @@
+import { Check, Copy, Reply } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { IconButton } from '../foundation/controls'
-import check from '../foundation/assets/check.svg'
-import copy from '../foundation/assets/copy.svg'
-import reply from '../foundation/assets/reply.svg'
+import { Icon } from '../foundation/Icon'
 import styles from './Turn.module.css'
 import { timing } from './timing'
 import { Tooltip } from './Tooltip'
@@ -27,10 +26,10 @@ export function ResponseActions({ text, onReply }: { text: string; onReply: (tex
   return (
     <div className={styles.actions}>
       <Tooltip label={message ?? 'Copy'} side="below" pinned={result !== null}>
-        <IconButton label="Copy" icon={result?.copied ? check : copy} onClick={onCopy} />
+        <IconButton label="Copy" icon={<Icon icon={result?.copied ? Check : Copy} />} onClick={onCopy} />
       </Tooltip>
       <Tooltip label="Reply" side="below">
-        <IconButton label="Reply" icon={reply} onClick={() => onReply(text)} />
+        <IconButton label="Reply" icon={<Icon icon={Reply} />} onClick={() => onReply(text)} />
       </Tooltip>
       <span role="status" className={styles.announced}>{message}</span>
     </div>

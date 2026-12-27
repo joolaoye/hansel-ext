@@ -1,15 +1,14 @@
+import { MessageCircle, SquarePen, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { IconButton } from '../foundation/controls'
-import chatIcon from '../foundation/assets/chat.svg'
-import closeIcon from '../foundation/assets/close.svg'
-import compose from '../foundation/assets/compose.svg'
+import { Icon } from '../foundation/Icon'
 import { matchIndex, searchChats, type Searchable } from './chats'
 import styles from './Search.module.css'
 import { isShortcut, shortcutLabel } from './shortcuts'
 
 interface Option {
   readonly key: string
-  readonly icon: string
+  readonly icon: LucideIcon
   readonly title: string
   readonly excerpt: string | null
   readonly shortcut?: string
@@ -41,10 +40,10 @@ export function Search({ chats, onOpen, onNewChat, onClose }: {
 
   const found: Option[] = (query ? searchChats(chats, query) : chats.map(chat => ({ ...chat, excerpt: null })))
     .map(chat => ({
-      key: 'chat-' + chat.id, icon: chatIcon, title: chat.title, excerpt: chat.excerpt, choose: () => onOpen(chat.id)
+      key: 'chat-' + chat.id, icon: MessageCircle, title: chat.title, excerpt: chat.excerpt, choose: () => onOpen(chat.id)
     }))
   const actions: Option[] = query ? [] : [{
-    key: 'new', icon: compose, title: 'New chat', excerpt: null, shortcut: shortcutLabel('N'), choose: onNewChat
+    key: 'new', icon: SquarePen, title: 'New chat', excerpt: null, shortcut: shortcutLabel('N'), choose: onNewChat
   }]
   const options = [...found, ...actions]
   const groups = [
@@ -90,7 +89,7 @@ export function Search({ chats, onOpen, onNewChat, onClose }: {
             aria-expanded={options.length > 0} aria-controls={id} aria-autocomplete="list"
             aria-activedescendant={options[active] && id + options[active].key}
             onChange={event => { setText(event.target.value); setActive(0) }} />
-          <IconButton label="Close search" icon={closeIcon} onClick={close} />
+          <IconButton label="Close search" icon={<Icon icon={X} size={12} />} onClick={close} />
         </div>
         <div className={styles.results}>
           {options.length === 0 && <p role="status">No chats match “{query}”</p>}
@@ -103,7 +102,7 @@ export function Search({ chats, onOpen, onNewChat, onClose }: {
                   return (
                     <div key={option.key} id={id + option.key} role="option" aria-selected={index === active}
                       className={styles.option} onPointerMove={() => setActive(index)} onClick={() => choose(option)}>
-                      <img src={option.icon} alt="" />
+                      <Icon icon={option.icon} />
                       <span className={styles.text}>
                         <span><Marked text={option.title} query={query} /></span>
                         {option.excerpt !== null && <small><Marked text={option.excerpt} query={query} /></small>}

@@ -1,8 +1,9 @@
+import { PanelLeft } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef } from 'react'
 import type { ConversationProps } from '../contracts'
 import type { RunRecord } from '../../shared/run'
 import { IconButton } from '../foundation/controls'
-import sidebarIcon from '../foundation/assets/sidebar.svg'
+import { Icon } from '../foundation/Icon'
 import { LivePanel } from '../live/LivePanel'
 import { Composer } from './Composer'
 import styles from './Conversation.module.css'
@@ -87,7 +88,7 @@ export function Conversation(props: ConversationProps) {
     <div className={styles.chat} hidden={hidden}>
       <main className={styles.main} data-new={!inChat || undefined}>
         <header className={styles.header}>
-          <IconButton className={styles.toggle} label="Toggle sidebar" icon={sidebarIcon} size={36}
+          <IconButton className={styles.toggle} label="Toggle sidebar" icon={<Icon icon={PanelLeft} size={18} />} size={36}
             aria-expanded={sidebarOpen} onClick={onToggleSidebar} />
           <h1>{title}</h1>
         </header>

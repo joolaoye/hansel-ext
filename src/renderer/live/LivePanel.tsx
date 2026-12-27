@@ -1,8 +1,7 @@
+import { ChevronLeft, ChevronRight, Globe, RotateCw, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { IconButton } from '../foundation/controls'
-import browserControls from '../foundation/assets/browser-controls.svg'
-import close from '../foundation/assets/close.svg'
-import globe from '../foundation/assets/globe.svg'
+import { Icon } from '../foundation/Icon'
 import { timing } from '../chat/timing'
 import type { LiveView } from '../chat/turn'
 import type { PageView } from '../contracts'
@@ -26,12 +25,16 @@ export function LivePanel({ view, PageView, onHide }: {
       {shown && (
         <div className={styles.inner} role="region" aria-label="Live browser">
           <div className={styles.header}>
-            <div className={styles.tab}><img src={globe} alt="" /><span>{shown.tabName}</span></div>
+            <div className={styles.tab}><Icon icon={Globe} size={14} /><span>{shown.tabName}</span></div>
             <span className={styles.step}>Step {shown.stepId}</span>
-            <IconButton label="Hide panel" icon={close} onClick={onHide} />
+            <IconButton label="Hide panel" icon={<Icon icon={X} size={12} />} onClick={onHide} />
           </div>
           <div className={styles.addressBar}>
-            <img src={browserControls} alt="" />
+            <span className={styles.controls}>
+              <Icon icon={ChevronLeft} stroke={1.5} />
+              <Icon icon={ChevronRight} stroke={1.5} />
+              <Icon icon={RotateCw} size={14} />
+            </span>
             <div className={styles.address}>{shown.address}</div>
           </div>
           <div className={styles.page}><LivePage view={shown} PageView={PageView} /></div>

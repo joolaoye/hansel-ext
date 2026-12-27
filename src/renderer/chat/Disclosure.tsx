@@ -1,12 +1,12 @@
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
-import down from '../foundation/assets/chevron-down.svg'
-import right from '../foundation/assets/chevron-right.svg'
+import { Icon } from '../foundation/Icon'
 import spinner from '../foundation/assets/spinner.svg'
 import styles from './Disclosure.module.css'
 
 /** The arrow turns at once. It never animates. */
 export function Arrow({ open }: { open: boolean }) {
-  return <img src={open ? down : right} alt="" />
+  return <Icon icon={open ? ChevronDown : ChevronRight} size={12} />
 }
 
 export function Spinner() {

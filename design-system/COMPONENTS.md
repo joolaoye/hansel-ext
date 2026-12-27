@@ -272,24 +272,30 @@ Three product elements can appear on them:
 
 ## Icons
 
-Use the drawings on the Figma Icons page. Icons take the current text color unless noted.
+Use [Lucide](https://lucide.dev/icons) for every interface icon, from the `lucide-react` package through `foundation/Icon.tsx`. Do not draw or copy new SVG files. Icons take the current text color unless noted. Names in parentheses are the Figma components, where they differ.
 
-| Icon | Size | Stroke | Used for |
+| Lucide icon | Size | Stroke | Used for |
 |---|---|---|---|
-| chat | 16 | 1.4 | Search results. Lucide `message-circle`, not in Figma yet |
-| compose, search | 16 | 1.4 | New chat, Search |
-| sidebar | 18 | 1.4 | Toggle sidebar |
+| message-circle | 16 | 1.4 | Search results. Not in Figma yet |
+| square-pen (compose), search | 16 | 1.4 | New chat, Search |
+| panel-left (sidebar) | 18 | 1.4 | Toggle sidebar |
 | copy, check, reply | 16 | 1.4 | Response actions |
 | plus | 16 | 1.6 | Attach |
 | arrow-up | 16 | 1.7 | Send |
-| expand | 15 | 1.5 | Enlarge |
-| globe, arrow-left, reply-small | 14 | 1.5 | Browser tab, Back button, reply reference |
+| maximize-2 (expand) | 15 | 1.5 | Enlarge |
+| globe, arrow-left, reply (reply-small) | 14 | 1.5 | Browser tab, Back button, reply reference |
 | chevron-right, chevron-down | 12 | 1.5 | Closed and open disclosures. Right is also Next |
 | chevron-left | 12 | 1.5 | Previous |
-| close | 12 | 1.5 | Remove reference, Hide panel |
-| play, pause, stop | 12 | Solid | Replay button, Stop |
+| x (close) | 12 | 1.5 | Remove reference, Hide panel, Close search |
+| square (stop) | 12 | 1.5, filled | Stop |
+| chevron-left, chevron-right, rotate-cw (browser-controls) | 16, 16, 14 | 1.5 | Decorative browser buttons. `text.muted`, with forward in `misc.icon-inactive` |
+
+These stay as custom drawings in `foundation/assets/`, because they are part of the study's replay or have no Lucide match.
+
+| Drawing | Size | Stroke | Used for |
+|---|---|---|---|
+| play, pause | 12 | Solid | Replay button |
 | spinner | 14 | 1.5 | Thinking, Using browser. `status.track` ring with a `status.progress` arc |
-| browser-controls | 56 x 16 | 1.5 | Decorative. `text.muted`, with forward in `misc.icon-inactive` |
 | agent-cursor | 24 x 26 | 1.8 outline | Agent position |
 
 ## Finished-run screen

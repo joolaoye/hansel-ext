@@ -32,7 +32,6 @@
   border-radius: var(--radius-control);
   background: var(--color-semantic-surface-muted);
 }
-.tab img { flex: none; }
 .tab span, .address { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .step { flex: none; margin-left: auto; color: var(--color-semantic-text-muted); }
 .addressBar {
@@ -44,7 +43,8 @@
   border-block: var(--border-width-hairline) solid var(--color-semantic-border-divider);
   background: var(--color-semantic-surface-subtle);
 }
-.addressBar img { flex: none; }
+.controls { flex: none; display: flex; align-items: center; gap: var(--space-4); color: var(--color-semantic-text-muted); }
+.controls svg:nth-child(2) { color: var(--color-semantic-misc-icon-inactive); }
 .address {
   flex: 1;
   min-width: 0;

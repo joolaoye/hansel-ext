@@ -1,3 +1,4 @@
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
 import { type KeyboardEvent, useCallback, useEffect, useId, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import type { RunCardProps } from '../contracts'
@@ -6,12 +7,7 @@ import { sentence } from '../foundation/text'
 import { counts, type ActionFrame, type Evidence, type RunRecord, type StepRecord } from '../../shared/run'
 import { replayFrame } from '../../shared/replay'
 import type { Tab } from '../../shared/study'
-import arrowLeft from '../foundation/assets/arrow-left.svg'
-import chevronDown from '../foundation/assets/chevron-down.svg'
-import chevronLeft from '../foundation/assets/chevron-left.svg'
-import chevronNext from '../foundation/assets/chevron-next.svg'
-import chevronRight from '../foundation/assets/chevron-right.svg'
-import expandIcon from '../foundation/assets/expand.svg'
+import { Icon } from '../foundation/Icon'
 import pauseIcon from '../foundation/assets/pause.svg'
 import playIcon from '../foundation/assets/play.svg'
 import styles from './RunCard.module.css'
@@ -264,7 +260,7 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
               <IconButton
                 ref={enlargeButtonRef}
                 label="Enlarge page"
-                icon={expandIcon}
+                icon={<Icon icon={Maximize2} size={15} />}
                 size={36}
                 onClick={() => dispatch({ type: 'enlarge' })}
               />
@@ -305,13 +301,13 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
               <div className={styles.replayNav}>
                 <IconButton
                   label="Previous action"
-                  icon={chevronLeft}
+                  icon={<Icon icon={ChevronLeft} size={12} />}
                   size={32}
                   onClick={() => dispatch({ type: 'previous' })}
                 />
                 <IconButton
                   label="Next action"
-                  icon={chevronNext}
+                  icon={<Icon icon={ChevronRight} size={12} />}
                   size={32}
                   onClick={() => dispatch({ type: 'next' })}
                 />
@@ -511,11 +507,9 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
                           {step.outcome}
                         </span>
                       </span>
-                      <img
-                        src={isExpanded ? chevronDown : chevronRight}
-                        alt=""
-                        className={styles.allStepsChevron}
-                      />
+                      <span className={styles.allStepsChevron}>
+                        <Icon icon={isExpanded ? ChevronDown : ChevronRight} size={12} />
+                      </span>
                     </button>
 
                     {isExpanded && (
@@ -557,7 +551,7 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
               className={styles.backButton}
               onClick={() => dispatch({ type: 'shrink' })}
             >
-              <img src={arrowLeft} alt="" />
+              <Icon icon={ArrowLeft} size={14} />
               <span>Back to step {activeStep.id}</span>
             </button>
             <div className={styles.overlayTitle}>{activeStep.title}</div>

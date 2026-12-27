@@ -632,7 +632,7 @@ Corners inside recorded pages have their own values, under `rounded.recorded`, a
 
 Borders are 1px for structure and 1.5px for emphasis: the active tab, viewer frame, step marker and timeline connector. A dashed line means one of two things. On the timeline, steps were skipped. On the viewer frame, the person changed the page.
 
-Icons are line drawings with rounded ends, in the current text color. Icons at 16px and 18px have a 1.4px stroke and smaller ones 1.5px. Attach and Send are heavier, at 1.6px and 1.7px. Play, pause and stop are solid.
+Icons come from Lucide: line drawings with rounded ends, in the current text color. Icons at 16px and 18px have a 1.4px stroke and smaller ones 1.5px. Attach and Send are heavier, at 1.6px and 1.7px. Play, pause and stop are solid.
 
 ## Motion & Micro-interaction
 

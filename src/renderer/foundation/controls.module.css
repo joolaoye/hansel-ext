@@ -1,3 +1,5 @@
+.drawing { display: block; flex: none; }
+
 .icon {
   --control-size: var(--size-control-sm);
   display: grid;

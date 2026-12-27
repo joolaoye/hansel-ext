@@ -34,7 +34,9 @@
   height: var(--size-control-lg);
   border-radius: var(--radius-full);
   background: var(--color-semantic-action-primary);
+  color: var(--color-semantic-text-on-fill);
 }
+.action[data-stop] svg { fill: currentColor; }
 .reply {
   display: flex;
   align-items: center;
