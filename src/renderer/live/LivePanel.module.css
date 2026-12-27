@@ -23,6 +23,7 @@
   gap: var(--space-12);
   padding: 0 var(--space-8) 0 var(--space-12);
 }
+.header button { color: var(--color-semantic-text-secondary); }
 .tab {
   min-width: 0;
   display: flex;

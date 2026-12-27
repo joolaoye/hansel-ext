@@ -29,6 +29,8 @@
   white-space: nowrap;
 }
 
+.header .toggle { color: var(--color-semantic-text-secondary); }
+
 .conversation {
   /* Holds the hidden announcements, which would otherwise make the whole app scroll. */
   position: relative;

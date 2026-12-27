@@ -19,7 +19,7 @@ export function Sidebar({ chats, current, onNewChat, onSearch, onOpen }: {
       <button type="button" aria-haspopup="dialog" onClick={onSearch}><Icon icon={Search} /><span>Search</span></button>
       {chats.length > 0 && <h2>Recents</h2>}
       {chats.map(({ id, title }) => (
-        <button key={id} type="button" className={styles.chat} title={title}
+        <button key={id} type="button" title={title}
           aria-current={id === current ? 'page' : undefined} onClick={() => onOpen(id)}>
           <span>{title}</span>
         </button>

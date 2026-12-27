@@ -31,8 +31,8 @@ export function LivePanel({ view, PageView, onHide }: {
           </div>
           <div className={styles.addressBar}>
             <span className={styles.controls}>
-              <Icon icon={ChevronLeft} stroke={1.5} />
-              <Icon icon={ChevronRight} stroke={1.5} />
+              <Icon icon={ChevronLeft} />
+              <Icon icon={ChevronRight} />
               <Icon icon={RotateCw} size={14} />
             </span>
             <div className={styles.address}>{shown.address}</div>

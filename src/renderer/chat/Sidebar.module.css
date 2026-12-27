@@ -17,11 +17,11 @@
   min-height: var(--size-control-lg);
   padding-inline: var(--space-10);
   border-radius: var(--radius-sidebar-item);
+  color: var(--color-semantic-text-secondary);
   text-align: left;
 }
 .sidebar button:hover { background: var(--color-semantic-surface-muted); }
-.sidebar button[aria-current] { background: var(--color-semantic-surface-current); }
-.sidebar button.chat:not([aria-current]) { color: var(--color-semantic-text-secondary); }
+.sidebar button[aria-current] { background: var(--color-semantic-surface-current); color: var(--color-semantic-text-default); }
 .sidebar span {
   min-width: 0;
   overflow: hidden;

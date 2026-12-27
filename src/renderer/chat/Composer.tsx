@@ -29,7 +29,7 @@ export function Composer({ inputRef, inChat, working, draft, reply, onDraft, onS
     <button type="button" className={styles.action} aria-label={working ? 'Stop' : 'Send'}
       data-stop={working || undefined} data-empty={empty || undefined} aria-disabled={empty || undefined}
       onClick={working ? onStop : onSend}>
-      {working ? <Icon icon={Square} size={12} /> : <Icon icon={ArrowUp} stroke={1.7} />}
+      {working ? <Icon icon={Square} size={12} /> : <Icon icon={ArrowUp} />}
     </button>
   )
   return (
@@ -42,7 +42,7 @@ export function Composer({ inputRef, inChat, working, draft, reply, onDraft, onS
         </div>
       )}
       <div className={styles.row}>
-        <IconButton label="Attach" icon={<Icon icon={Plus} stroke={1.6} />} size={38} round aria-disabled="true" />
+        <IconButton label="Attach" icon={<Icon icon={Plus} />} size={38} round aria-disabled="true" />
         <input ref={inputRef} aria-label={prompt} placeholder={prompt} value={draft}
           onChange={event => onDraft(event.target.value)} onKeyDown={onKeyDown} />
         <Tooltip label="Stop" side="above" hidden={!working}>{button}</Tooltip>

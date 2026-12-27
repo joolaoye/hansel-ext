@@ -70,7 +70,7 @@ At least 38px tall, padding 0/10px, 12px gap, `radius.sidebar-item`, label in `b
 
 | Kind | Content | Default text |
 |---|---|---|
-| Action | 16px icon and label (New chat, Search) | `text.default` |
+| Action | 16px icon and label (New chat, Search) | `text.secondary`, or `text.default` when current |
 | Chat | Label only | `text.secondary`, or `text.default` when current |
 
 States: default, hover, current (`surface.current` fill), focus.
@@ -95,7 +95,7 @@ States: default, hover, current (`surface.current` fill), focus.
 
 ### Chat header `8:45`
 
-52px tall, padding 0/20px, 8px gap. Toggle sidebar and the chat title in `title`. The title is "New chat" until a request is sent.
+52px tall, padding 0/20px, 8px gap. Toggle sidebar in `text.secondary` and the chat title in `title`. The title is "New chat" until a request is sent.
 
 ### Search dialog
 
@@ -278,20 +278,20 @@ Use [Lucide](https://lucide.dev/icons) for every interface icon, from the `lucid
 
 | Lucide icon | Size | Stroke | Used for |
 |---|---|---|---|
-| message-circle | 16 | 1.4 | Search results. Not in Figma yet |
-| square-pen (compose), search | 16 | 1.4 | New chat, Search |
-| panel-left (sidebar) | 18 | 1.4 | Toggle sidebar |
-| copy, check, reply | 16 | 1.4 | Response actions, in `text.muted` |
-| plus | 16 | 1.6 | Attach |
-| arrow-up | 16 | 1.7 | Send |
-| maximize-2 (expand) | 18 | 1.4 | Enlarge |
-| globe, arrow-left, reply (reply-small) | 14 | 1.5 | Browser tab, Back button, reply reference |
+| message-circle | 16 | 1.25 | Search results. Not in Figma yet |
+| square-pen (compose), search | 16 | 1.25 | New chat, Search |
+| panel-left (sidebar) | 16 | 1.25 | Toggle sidebar, in `text.secondary` |
+| copy, check, reply | 16 | 1.25 | Response actions, in `text.muted` |
+| plus | 16 | 1.25 | Attach |
+| arrow-up | 16 | 1.25 | Send |
+| maximize-2 (expand) | 16 | 1.25 | Enlarge |
+| globe, arrow-left, reply (reply-small) | 14 | 1.25 | Browser tab, Back button, reply reference |
 | chevron-right, chevron-down | 12 | 1.5 | Closed and open disclosures |
-| chevron-left, chevron-right | 16 | 1.4 | Previous, Next |
-| x (close) | 16 | 1.4 | Hide panel, Close search |
+| chevron-left, chevron-right | 16 | 1.25 | Previous, Next |
+| x (close) | 16 | 1.25 | Hide panel, in `text.secondary`, and Close search |
 | x (close) | 12 | 1.5 | Remove reference |
 | square (stop) | 12 | 1.5, filled | Stop |
-| chevron-left, chevron-right, rotate-cw (browser-controls) | 16, 16, 14 | 1.5 | Decorative browser buttons. `text.muted`, with forward in `misc.icon-inactive` |
+| chevron-left, chevron-right, rotate-cw (browser-controls) | 16, 16, 14 | 1.25 | Decorative browser buttons. `text.muted`, with forward in `misc.icon-inactive` |
 
 These stay as custom drawings in `foundation/assets/`, because they are part of the study's replay or have no Lucide match.
 

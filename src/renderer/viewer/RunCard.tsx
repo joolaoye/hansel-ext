@@ -260,7 +260,7 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
               <IconButton
                 ref={enlargeButtonRef}
                 label="Enlarge page"
-                icon={<Icon icon={Maximize2} size={18} />}
+                icon={<Icon icon={Maximize2} />}
                 size={36}
                 onClick={() => dispatch({ type: 'enlarge' })}
               />

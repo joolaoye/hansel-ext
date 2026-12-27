@@ -99,17 +99,17 @@ typography:
     lineHeight: 1.5
   assistant-message:
     fontFamily: "Geist, 'Helvetica Neue', Arial, sans-serif"
-    fontSize: 16px
+    fontSize: 15px
     fontWeight: 400
     lineHeight: 1.6
   body:
     fontFamily: "Geist, 'Helvetica Neue', Arial, sans-serif"
-    fontSize: 15px
+    fontSize: 14px
     fontWeight: 400
     lineHeight: 1.5
   title:
     fontFamily: "Geist, 'Helvetica Neue', Arial, sans-serif"
-    fontSize: 15px
+    fontSize: 14px
     fontWeight: 500
     lineHeight: 1.5
   ui:
@@ -600,8 +600,8 @@ Geist sets the product interface. Geist Mono sets raw server responses. Source S
 Product text uses weights 400 and 500. Weight 600 appears only on recorded pages. Letter spacing is always 0.
 
 - The new-chat greeting is 26px.
-- Assistant messages are 16px with a line height of 1.6. User messages and the composer are 15px at 1.5.
-- Interface rows are 14px, except in the sidebar, where they are 15px. Weight 500 marks a title or the active item.
+- Assistant messages are 15px with a line height of 1.6.
+- User messages, the composer, the sidebar, titles and interface rows are 14px. Weight 500 marks a title or the active item.
 - Details, captions, notes and text buttons are 13px.
 - Counts, step markers, citations and tooltips are 12px.
 
@@ -648,7 +648,7 @@ Corners inside recorded pages have their own values, under `rounded.recorded`, a
 
 Borders are 1px for structure and 1.5px for emphasis: the active tab, viewer frame, step marker and timeline connector. A dashed line means one of two things. On the timeline, steps were skipped. On the viewer frame, the person changed the page.
 
-Icons come from Lucide: line drawings with rounded ends, in the current text color. Icons at 16px and 18px have a 1.4px stroke and smaller ones 1.5px. Attach and Send are heavier, at 1.6px and 1.7px. Play, pause and stop are solid.
+Icons come from Lucide: line drawings with rounded ends, in the current text color. Icons are 16px or 14px with a 1.25px stroke, or 12px with a 1.5px stroke. Play, pause and stop are solid.
 
 ## Motion & Micro-interaction
 
