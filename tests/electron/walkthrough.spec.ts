@@ -255,7 +255,7 @@ test('replay stays in one step, and exploring pauses it until Reset', async ({ o
     viewer(page).getByRole('button', { name: 'Download PDF' }), viewer(page).locator('[data-agent-cursor] img'),
     viewer(page).getByRole('button', { name: 'Access through your organization' })
   ].map(async item => (await item.boundingBox())!))
-  const tip = arrow!.x + 4
+  const tip = arrow!.x + 2
   expect(tip).toBeGreaterThanOrEqual(left!.x + left!.width)
   expect(tip).toBeLessThanOrEqual(right!.x)
   await expect(viewer(page).locator('[aria-current=step]')).toContainText('Find the eighth paper')

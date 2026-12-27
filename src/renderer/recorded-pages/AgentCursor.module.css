@@ -12,7 +12,7 @@
   left: 0;
   transition: transform var(--motion-transition-cursor);
 }
-.cursor::before, .ripple {
+.ripple {
   position: absolute;
   top: -10px;
   left: -10px;
@@ -20,14 +20,15 @@
   height: 38px;
   border-radius: var(--radius-full);
   background: var(--color-semantic-misc-agent-touch);
-  content: '';
+  opacity: 0;
+  animation: ripple var(--motion-transition-agent-click) var(--arrive);
 }
 .cursor img {
   position: absolute;
-  top: -2px;
-  left: -2px;
+  top: 0;
+  left: 0;
   max-width: none;
-  transform-origin: 4px 4px;
+  transform-origin: 2px 2px;
 }
 .cursor img[data-clicks] { animation: press var(--motion-transition-agent-click) var(--arrive); }
 
@@ -68,7 +69,6 @@
   box-shadow: var(--shadow-evidence-ring);
   animation: appear var(--motion-transition-tooltip) var(--arrive) backwards;
 }
-.ripple { opacity: 0; animation: ripple var(--motion-transition-agent-click) var(--arrive); }
 
 @keyframes appear { from { opacity: 0; } }
 @keyframes cross {
