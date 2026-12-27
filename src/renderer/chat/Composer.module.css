@@ -23,7 +23,7 @@
   grid-template: 'input input input' auto 'attach . action' auto / auto minmax(0, 1fr) auto;
   row-gap: var(--space-4);
 }
-.attach { grid-area: attach; }
+.attach { grid-area: attach; color: var(--color-semantic-text-secondary); }
 .row > :last-child { grid-area: action; }
 /* No focus outline. The text cursor shows where typing goes. */
 .row textarea {
@@ -41,7 +41,7 @@
   overflow-wrap: anywhere;
   resize: none;
 }
-/* Lines the text up with the plus sign below it. */
+/* Lines the text up with the paperclip below it. */
 .row[data-stacked] textarea { padding-inline: var(--space-11); }
 .row textarea::placeholder { color: var(--color-semantic-text-placeholder); opacity: 1; }
 .action {

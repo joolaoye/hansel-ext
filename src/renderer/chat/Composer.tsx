@@ -1,4 +1,4 @@
-import { ArrowUp, Plus, Reply, Square, X } from 'lucide-react'
+import { ArrowUp, Paperclip, Reply, Square, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { IconButton } from '../foundation/controls'
 import { Icon } from '../foundation/Icon'
@@ -80,7 +80,7 @@ export function Composer({ inputRef, inChat, working, draft, reply, files, onDra
         <FileCards files={files} label="Files to send" className={styles.files} onRemove={onDetach} />
       )}
       <div ref={row} className={styles.row} data-stacked={stacked || undefined}>
-        <IconButton className={styles.attach} label="Attach" icon={<Icon icon={Plus} />} size={38} round onClick={() => picker.current!.click()} />
+        <IconButton className={styles.attach} label="Attach" icon={<Icon icon={Paperclip} />} size={38} round onClick={() => picker.current!.click()} />
         <input ref={picker} type="file" multiple hidden onChange={event => {
           const files = Array.from(event.target.files!, ({ name, size }) => ({ name, size }))
           // Lets the same file be picked again after it is removed.

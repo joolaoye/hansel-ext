@@ -289,7 +289,7 @@ Use [Lucide](https://lucide.dev/icons) for every interface icon, from the `lucid
 | square-pen (compose), search | 16 | 1.25 | New chat, Search |
 | panel-left (sidebar) | 16 | 1.25 | Toggle sidebar, in `text.secondary` |
 | copy, check, reply | 16 | 1.25 | Response actions, in `text.muted` |
-| plus | 16 | 1.25 | Attach |
+| paperclip | 16 | 1.25 | Attach, in `text.secondary`. Figma still shows a plus |
 | arrow-up | 16 | 1.25 | Send |
 | maximize-2 (expand) | 16 | 1.25 | Enlarge |
 | globe, arrow-left, reply (reply-small) | 14 | 1.25 | Browser tab, Back button, reply reference |
