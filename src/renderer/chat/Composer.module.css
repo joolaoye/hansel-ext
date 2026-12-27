@@ -9,10 +9,6 @@
   transition: max-width var(--motion-transition-panel);
 }
 .composer[data-new] { max-width: var(--size-composer-max-width-new); }
-.composer:has(input:focus-visible) {
-  outline: var(--border-width-focus) solid var(--color-semantic-border-focus);
-  outline-offset: var(--space-2);
-}
 .row {
   display: flex;
   align-items: center;
@@ -20,6 +16,7 @@
   min-height: var(--size-composer-row-min-height);
   padding-inline: var(--space-9);
 }
+/* No focus outline. The text cursor shows where typing goes. */
 .row input {
   flex: 1;
   min-width: 0;

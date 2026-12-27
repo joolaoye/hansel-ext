@@ -1,23 +1,28 @@
 import styles from './Sidebar.module.css'
 import compose from '../foundation/assets/compose.svg'
 import search from '../foundation/assets/search.svg'
+import type { Searchable } from './chats'
 
-export const chatTitle = 'Save eight papers to Drive'
-
-const otherChats = ['Renew library books', 'Book a campsite for May', 'Find a used tripod']
-
-/** Search and the other chats are part of the scene. They do nothing in the prototype. */
-export function Sidebar({ inChat, onNewChat }: { inChat: boolean; onNewChat: () => void }) {
+/** `chats` have messages. When none is current, the new chat is. */
+export function Sidebar({ chats, current, onNewChat, onSearch, onOpen }: {
+  chats: readonly Searchable[]
+  current: number
+  onNewChat: () => void
+  onSearch: () => void
+  onOpen: (id: number) => void
+}) {
   return (
     <aside className={styles.sidebar} aria-label="Chats">
-      <button type="button" aria-current={inChat ? undefined : 'page'} onClick={onNewChat}>
+      <button type="button" aria-current={chats.some(chat => chat.id === current) ? undefined : 'page'} onClick={onNewChat}>
         <img src={compose} alt="" /><span>New chat</span>
       </button>
-      <button type="button" aria-disabled="true"><img src={search} alt="" /><span>Search</span></button>
-      <h2>Recents</h2>
-      {inChat && <button type="button" aria-current="page"><span>{chatTitle}</span></button>}
-      {otherChats.map(title => (
-        <button key={title} type="button" className={styles.other} aria-disabled="true"><span>{title}</span></button>
+      <button type="button" aria-haspopup="dialog" onClick={onSearch}><img src={search} alt="" /><span>Search</span></button>
+      {chats.length > 0 && <h2>Recents</h2>}
+      {chats.map(({ id, title }) => (
+        <button key={id} type="button" className={styles.chat} title={title}
+          aria-current={id === current ? 'page' : undefined} onClick={() => onOpen(id)}>
+          <span>{title}</span>
+        </button>
       ))}
     </aside>
   )

@@ -17,7 +17,6 @@ export type ChatAction =
   | { readonly type: 'folded'; readonly id: number }
   | { readonly type: 'reply'; readonly text: string | null }
   | { readonly type: 'toggle-panel' }
-  | { readonly type: 'new-chat' }
 
 export const newChat: ChatState = { turns: [], draft: '', reply: null, panel: true }
 
@@ -47,6 +46,5 @@ export function reduceChat(state: ChatState, action: ChatAction): ChatState {
       turn.phase === 'folding' ? { ...turn, phase: 'done' } : turn)
     case 'reply': return { ...state, reply: action.text }
     case 'toggle-panel': return state.turns.at(-1)?.phase === 'running' ? { ...state, panel: !state.panel } : state
-    case 'new-chat': return newChat
   }
 }

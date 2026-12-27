@@ -140,6 +140,7 @@ function freezeRecord<T extends object>(record: T): T {
 
 freezeRecord(papers)
 export const eighthPaper: RunRecord = freezeRecord<RunRecord>({
+  title: 'Save eight papers to Drive',
   prompt: 'Save the eight papers on my beaver dam reading list to Drive.',
   acknowledgment: 'I’ll open your reading list, then save each paper to Drive as a PDF.',
   claims: [

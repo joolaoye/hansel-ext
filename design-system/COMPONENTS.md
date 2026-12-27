@@ -9,7 +9,7 @@ The number after each component name is its Figma node ID. Color tokens are writ
 | Rule | Value |
 |---|---|
 | Hover | `surface.muted` fill. Applies to icon buttons, sidebar items, disclosure triggers, rows, the Back button, the replay button and the preview card footer |
-| Focus | 2px `border.focus` outline, 2px outside the control. Its corner radius is the control's radius plus 4px |
+| Focus | 2px `border.focus` outline, 2px outside the control. Its corner radius is the control's radius plus 4px. The composer and search inputs have none |
 | No hover change | Send, Stop, citation, tab, timeline step |
 | Disclosure arrow | Points right when closed and down when open, everywhere |
 | Failure | The word "Failed" or "failed attempt" in `text.error`, weight 500 |
@@ -91,11 +91,23 @@ States: default, hover, current (`surface.current` fill), focus.
 
 ### Sidebar `8:43`
 
-240px wide and full height, `surface.subtle` fill, 1px `border.divider` on the right, padding 14/12px, 2px between items. It holds New chat, Search, the label "Recents" (`caption`, `text.muted`, padding 22/10/6/10px) and the chats. On a new chat, New chat is current. In a chat, that chat is current.
+240px wide and full height, `surface.subtle` fill, 1px `border.divider` on the right, padding 14/12px, 2px between items. It holds New chat, Search, the label "Recents" (`caption`, `text.muted`, padding 22/10/6/10px) and the chats. On a new chat, New chat is current. In a chat, that chat is current. Without chats, the label is hidden.
 
 ### Chat header `8:45`
 
 52px tall, padding 0/16px, 8px gap. Toggle sidebar and the chat title in `title`. The title is "New chat" until a request is sent.
+
+### Search dialog
+
+Approved as a mockup. It is not in Figma yet, and neither are its tokens: `surface.scrim`, `radius.dialog`, `size.search-width` and `shadow.dialog`.
+
+- 600px wide, 112px from the top, `surface.default` fill, over `surface.scrim`. In small windows it keeps 16px at the sides.
+- The input row is 60px tall, with `body` text and Close (12px icon). A 1px `border.divider` separates it from the list.
+- Group labels are `caption`, `text.muted`. Rows are at least 44px tall, with a 16px icon, the title in `ui` and an optional excerpt in `caption`, `text.muted`. The match is semibold.
+- The active row has a `surface.muted` fill and shows ↵. New chat shows its shortcut.
+- The footer lists the keys in `caption`, `text.muted`.
+
+Variants: recents, results, no match.
 
 ## Conversation
 
@@ -118,7 +130,7 @@ States: default, hover, current (`surface.current` fill), focus.
 - The maximum width is 680px on a new chat and 880px in a chat.
 - An optional reply reference sits above the input row, 9px from the top and sides.
 
-Variants: Send or Stop, placeholder or typed text. States: default, focus. Focus puts the outline around the whole field and leaves the border as it is.
+Variants: Send or Stop, placeholder or typed text. Focus shows only the text cursor.
 
 The border has 1.36:1 contrast on white, so do not rely on it alone to show the input.
 
@@ -264,6 +276,7 @@ Use the drawings on the Figma Icons page. Icons take the current text color unle
 
 | Icon | Size | Stroke | Used for |
 |---|---|---|---|
+| chat | 16 | 1.4 | Search results. Lucide `message-circle`, not in Figma yet |
 | compose, search | 16 | 1.4 | New chat, Search |
 | sidebar | 18 | 1.4 | Toggle sidebar |
 | copy, check, reply | 16 | 1.4 | Response actions |

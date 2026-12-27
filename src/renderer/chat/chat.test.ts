@@ -146,10 +146,9 @@ test('a stopped turn stays above the next run, which reopens the panel', () => {
   expect(next.turns.map(turn => [turn.text, turn.phase])).toEqual([['First', 'stopped'], ['Second', 'thinking']])
 })
 
-test('hiding the panel leaves the run alone, and a new chat ignores the old run', () => {
+test('hiding the panel leaves the run alone', () => {
   const running = emit(send(newChat, 'Go', 1), 1, acted(3, 0))
   expect(reduceChat(running, { type: 'toggle-panel' }).turns).toBe(running.turns)
-  expect(emit(reduceChat(running, { type: 'new-chat' }), 1, events)).toEqual(newChat)
 })
 
 test('timing comes from the tokens', () => {

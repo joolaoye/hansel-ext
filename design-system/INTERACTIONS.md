@@ -12,7 +12,7 @@ How the interface behaves. The look of each state is in [COMPONENTS.md](COMPONEN
 | Opening | After the acknowledgment | "Using browser" and the skeleton preview | 500ms |
 | Running | The browser is open | Live preview, live panel, activity trace | The last action ends, or Stop |
 | Folding | The run finishes | The panel closes and the preview collapses | 420ms with the panel open, 300ms without |
-| Done | After folding | "Visited 12 pages, 1 failed attempt", the response, Copy, Reply | New chat |
+| Done | After folding | "Visited 12 pages, 1 failed attempt", the response, Copy, Reply | It stays |
 | Stopped | Stop, at any point from thinking to running | "You stopped this response.", and "Used browser" if the browser had opened | The person sends text |
 
 The run is scripted. Any text starts the same run, and the typed text becomes the message. Each action lasts 1300ms, except opening a paper (850ms), saving it (750ms), a timeout (1700ms) and the refused download (2200ms).
@@ -112,6 +112,22 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 - Keep the same selected step. Tab and Shift+Tab stay within the enlarged viewer. Show the keyboard focus outline on the scrollable page without clipping it.
 - Back or Escape closes it. Focus returns to Enlarge.
 
+## Chats
+
+- **New chat** (⌘N) opens an empty chat and focuses its composer. The finished chat stays in Recents, newest first. There is only one empty chat, and it keeps its draft.
+- A chat joins Recents when its first message is sent. It is named after that message. The recorded request is named "Save eight papers to Drive".
+- Opening another chat does not stop a run. Each chat keeps its scroll position, open tab, selected step and draft. Replay pauses when its chat is hidden.
+- Chats last until the app closes.
+
+## Search
+
+- **Search** (⌘K) opens a dialog over the dimmed app and focuses its input. It lists recent chats, then New chat.
+- Typing narrows the list to chats whose title or messages contain the text, ignoring case. The match is bold, with the message it came from. A response can be found once it is shown.
+- With no match it says No chats match “invoice”.
+- Up and Down move through the list and wrap. Hover moves the same highlight. Enter or a click opens the chat and focuses its composer.
+- Escape, ⌘K, the close button or a click outside closes it. Focus returns to where it was.
+- Shortcuts use Ctrl outside macOS. They do nothing while a page is enlarged.
+
 ## Copy and Reply
 
 - **Copy:** the icon becomes a check and the tooltip reads "Copied" for 2 seconds. If copying fails, the icon stays and the tooltip reads "Couldn’t copy" for 2 seconds.
@@ -122,14 +138,14 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 - Hover fills icon buttons, sidebar items, disclosure triggers, rows, the Back button, the replay button and the preview footer with `surface.muted`. Text buttons darken their underline.
 - Send, Stop, tabs, timeline steps and citations do not change on hover.
 - Copy, Reply and Stop show a tooltip on hover and on keyboard focus.
-- Every control shows the 2px outline on keyboard focus. The composer shows it around the whole field when its input has focus.
+- Every control shows the 2px outline on keyboard focus, except the composer and search inputs. Their text cursor shows the focus.
 - Nothing may cut off a focus outline, including the lists that hold activity rows and All Steps rows.
 
 ## Motion
 
 | Movement | Token | Duration | Curve | Reduced motion |
 |---|---|---|---|---|
-| Tooltip | `tooltip` | 120ms | `ease` | Instant |
+| Tooltip, search dialog | `tooltip` | 120ms | `ease` | Instant |
 | Greeting fades out | `greeting` | 160ms | `ease` | Instant |
 | Run card, thinking, working block and loaded page fade in | `fade-in` | 220ms | `ease-out` | None |
 | Disclosure opens or closes | `fold` | 300ms | `standard` | Instant |
@@ -165,7 +181,7 @@ At every width the conversation scrolls and the composer stays in view.
 
 ## Prototype scope
 
-Search, Attach and other chats are inert. At 900px and below the sidebar stays hidden. Keep the existing follow-up note. No narrow reference screens are available.
+Attach is inert. At 900px and below the sidebar stays hidden, so New chat and Search need their shortcuts. Keep the existing follow-up note. No narrow reference screens are available.
 
 Defer the following until a later design review.
 

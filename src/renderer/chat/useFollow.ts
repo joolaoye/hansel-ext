@@ -13,7 +13,8 @@ export function useFollow(growing: boolean, milestone: string) {
 
   function follow() {
     const element = scroller.current
-    if (element && following.current) element.scrollTop = element.scrollHeight
+    // A hidden chat has no height. It catches up when it is shown.
+    if (element?.clientHeight && following.current) element.scrollTop = element.scrollHeight
   }
 
   useEffect(() => {

@@ -33,6 +33,8 @@ function wait(ms: number, signal: AbortSignal) {
 
 export function scriptedRun(run: RunRecord): RunSource {
   return {
+    // Any message starts this run, so another request is named after its own words.
+    title: prompt => prompt === run.prompt ? run.title : prompt,
     async *start(_prompt, signal) {
       for (const [event, duration] of script(run)) {
         if (signal.aborted) {

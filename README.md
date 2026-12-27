@@ -9,7 +9,7 @@ Use Node 22.12 or later and npm on macOS or Linux. Install with `npm ci`, then r
 The default condition is reproduction. Run `HANSEL_CONDITION=extension npm run dev` for the extension. The only difference is the tab list exposed by the sandboxed preload. Invalid condition names fail at launch.
 
 - `npm test` checks the fixture, runner, conversation, viewer, condition configuration and CSS token aliases.
-- `npm run test:electron` type-checks, builds and runs both conditions in Electron. It checks that they match apart from the added tab, and covers Stop, the live panel, citations, replay, exploration, Reset, keyboard focus, Copy and narrow layouts. Screenshots are in `test-results/`. It briefly replaces the clipboard's text.
+- `npm run test:electron` type-checks, builds and runs both conditions in Electron. It checks that they match apart from the added tab, and covers Stop, the live panel, citations, replay, exploration, Reset, chats, search, keyboard focus, Copy and narrow layouts. Screenshots are in `test-results/`. It briefly replaces the clipboard's text.
 
 To check a renderer module by itself, run `npm run workbench -- --port 5181` and open its development page, such as `/viewer/dev.html`. These pages are not part of the Electron build.
 
@@ -25,4 +25,4 @@ Read [AGENTS.md](AGENTS.md), the linked handoff and [interaction decisions](desi
 
 Use one-based step IDs and zero-based action indices. Targets name elements inside a local snapshot. Reading the access options targets the group, with no click on either control. Live durations belong to each action. Replay uses the independent 1500ms timer.
 
-The Vite plugin compiles [tokens](design-system/tokens.json) into CSS custom properties. Use semantic roles such as `--color-semantic-text-default`, `--typography-body`, `--space-8` and `--radius-card`. The SVGs in `src/renderer/foundation/assets/` come from the [approved Figma file](https://www.figma.com/design/9JyD5Kcff7ySrjIiahuAXV/?node-id=10-1168). The replay icon is the original 12px play component, node 4:73.
+The Vite plugin compiles [tokens](design-system/tokens.json) into CSS custom properties. Use semantic roles such as `--color-semantic-text-default`, `--typography-body`, `--space-8` and `--radius-card`. The SVGs in `src/renderer/foundation/assets/` come from the [approved Figma file](https://www.figma.com/design/9JyD5Kcff7ySrjIiahuAXV/?node-id=10-1168), except `chat.svg`, which is Lucide's `message-circle`. The replay icon is the original 12px play component, node 4:73.

@@ -275,8 +275,132 @@ test('Reply quotes the response, and a follow-up only gets a note', async ({ ope
   await expect(summary(page)).toHaveCount(1)
 })
 
+for (const condition of conditions) {
+  test(condition + ': a new chat keeps the finished one as it was left', async ({ open }) => {
+    const { page } = await open(condition)
+    const sidebar = page.getByRole('complementary', { name: 'Chats' })
+    await expect(sidebar.getByRole('button')).toHaveText(['New chat', 'Search'])
+    await finish(page)
+    await expect(sidebar.getByRole('button')).toHaveText(['New chat', 'Search', 'Save eight papers to Drive'])
+    await summary(page).click()
+    await button(page, /Find the eighth paper/).click()
+
+    await button(page, 'New chat').click()
+    await expect(page.getByRole('textbox', { name: 'Describe a task' })).toBeFocused()
+    await expect(button(page, 'New chat')).toHaveAttribute('aria-current', 'page')
+    await expect(summary(page)).toHaveCount(0)
+    await page.keyboard.type('Half a thought')
+
+    await button(page, 'Save eight papers to Drive').click()
+    await expect(button(page, 'Save eight papers to Drive')).toHaveAttribute('aria-current', 'page')
+    await expect(viewer(page).locator('[aria-current=step]')).toContainText('Find the eighth paper')
+    await page.keyboard.press('ControlOrMeta+n')
+    await expect(page.getByRole('textbox')).toBeFocused()
+    await expect(page.getByRole('textbox')).toHaveValue('Half a thought')
+    await expect(sidebar.getByRole('button')).toHaveCount(3)
+  })
+}
+
+test('a run goes on while another chat is open', async ({ open }) => {
+  const { page } = await open('extension')
+  await send(page)
+  await page.clock.runFor(5000)
+  await expect(page.getByRole('region', { name: 'Live browser' })).toBeVisible()
+  await button(page, 'New chat').click()
+  await expect(page.getByRole('region', { name: 'Live browser' })).toHaveCount(0)
+  await send(page, 'Find a quiet cafe')
+  await page.clock.runFor(8000)
+  await button(page, 'Stop').click()
+  await expect(page.getByText('You stopped this response.')).toBeVisible()
+  await page.clock.runFor(30_000)
+  await expect(summary(page)).toHaveCount(0)
+
+  await button(page, 'Save eight papers to Drive').click()
+  await expect(summary(page)).toBeInViewport()
+  await expect(page.getByText('You stopped this response.')).toBeHidden()
+  await summary(page).click()
+  await expect(page.getByRole('tab')).toHaveCount(3)
+})
+
+test('search finds chats by title and message, from the keyboard', async ({ open }, info) => {
+  const { page } = await open('extension')
+  const dialog = page.getByRole('dialog', { name: 'Search chats' })
+  const input = dialog.getByRole('combobox')
+  const options = dialog.getByRole('option')
+  const active = dialog.getByRole('option', { selected: true })
+  const shoot = async (name: string) => {
+    await settle(page)
+    await page.screenshot({ path: info.outputPath(name + '.png'), scale: 'css' })
+  }
+  await page.keyboard.press('ControlOrMeta+k')
+  await expect(input).toBeFocused()
+  await expect(options).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+
+  await finish(page)
+  await button(page, 'New chat').click()
+  await send(page, 'Find a quiet cafe')
+  await button(page, 'Search').click()
+  await expect(input).toBeFocused()
+  await expect(options.nth(0)).toContainText('Find a quiet cafe')
+  await expect(options.nth(1)).toContainText('Save eight papers to Drive')
+  await expect(options.nth(2)).toContainText('New chat')
+  await shoot('recents')
+  await page.keyboard.press('ArrowUp')
+  await expect(active).toContainText('New chat')
+  await page.keyboard.press('ArrowDown')
+  await expect(active).toContainText('Find a quiet cafe')
+
+  await input.fill('PUBLISHER')
+  await expect(options).toHaveCount(1)
+  await expect(active).toContainText('…papers to Drive. The publisher blocked access')
+  await expect(active.locator('b')).toHaveText('publisher')
+  await shoot('match')
+  await input.fill('invoice')
+  await expect(options).toHaveCount(0)
+  await expect(dialog.getByText('No chats match “invoice”')).toBeVisible()
+  await page.keyboard.press('Enter')
+  await shoot('empty')
+
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(button(page, 'Search')).toBeFocused()
+
+  await page.keyboard.press('ControlOrMeta+k')
+  await input.fill('eight papers')
+  await page.keyboard.press('Enter')
+  await expect(dialog).toHaveCount(0)
+  await expect(summary(page)).toBeVisible()
+  await expect(page.getByRole('textbox')).toBeFocused()
+
+  // The shortcut also closes it, and clicking outside does too.
+  await page.keyboard.press('ControlOrMeta+k')
+  await expect(input).toBeFocused()
+  await page.keyboard.press('ControlOrMeta+k')
+  await expect(dialog).toHaveCount(0)
+  await page.keyboard.press('ControlOrMeta+k')
+  await page.mouse.click(1400, 1000)
+  await expect(dialog).toHaveCount(0)
+
+  // It fits a narrow window, where the sidebar is hidden.
+  await page.setViewportSize({ width: 390, height: 600 })
+  await page.keyboard.press('ControlOrMeta+k')
+  await expect(dialog).toBeInViewport({ ratio: 1 })
+  await shoot('narrow')
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('textbox', { name: 'Describe a task' })).toBeFocused()
+})
+
 test('keyboard focus is always outlined and never clipped', async ({ open }) => {
   const { page } = await open('extension')
+  await page.getByRole('textbox').focus()
+  // The composer is the exception. Its text cursor shows the focus.
+  expect(await page.getByRole('textbox').evaluate(input => {
+    const styles = [input, input.parentElement!, input.parentElement!.parentElement!].map(element => getComputedStyle(element))
+    return styles.map(style => style.outlineStyle)
+  })).toEqual(['none', 'none', 'none'])
   await finish(page)
   await summary(page).click()
   await settle(page)
@@ -287,9 +411,7 @@ test('keyboard focus is always outlined and never clipped', async ({ open }) => 
     for (let i = 0; i < 40; i++) {
       await page.keyboard.press('Shift+Tab')
       const focus = await page.evaluate(() => {
-        const focused = document.activeElement!
-        // The whole composer is outlined, not its input.
-        const element = focused.matches('input') ? focused.parentElement!.parentElement! : focused
+        const element = document.activeElement!
         const box = element.getBoundingClientRect()
         const style = getComputedStyle(element)
         const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
@@ -300,9 +422,10 @@ test('keyboard focus is always outlined and never clipped', async ({ open }) => 
           const edge = parent.getBoundingClientRect()
           if (box.left - reach < edge.left - 0.5 || box.right + reach > edge.right + 0.5) clipped = true
         }
-        return { name: focused.tagName + ' ' + (focused.getAttribute('aria-label') ?? focused.textContent), outline: style.outlineStyle + ' ' + style.outlineWidth, clipped }
+        return { name: element.tagName + ' ' + (element.getAttribute('aria-label') ?? element.textContent), outline: style.outlineStyle + ' ' + style.outlineWidth, clipped }
       })
       if (focus.name.startsWith('BODY') || focus.name.startsWith('HTML')) break
+      if (focus.name.startsWith('INPUT')) continue
       seen.add(focus.name)
       expect(focus, name).toMatchObject({ outline: 'solid 2px', clipped: false })
     }

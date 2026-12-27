@@ -95,6 +95,7 @@ export interface Claim {
 }
 
 export interface RunRecord {
+  readonly title: string
   readonly prompt: string
   readonly acknowledgment: string
   readonly claims: readonly Claim[]
@@ -127,5 +128,7 @@ export type RunEvent =
 
 /** Each event is yielded when its phase or action begins. Aborting yields `stopped`, then ends. */
 export interface RunSource {
+  /** Names the chat that starts with this message, before the run begins. */
+  title(prompt: string): string
   start(prompt: string, signal: AbortSignal): AsyncIterable<RunEvent>
 }

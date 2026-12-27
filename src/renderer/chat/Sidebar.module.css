@@ -21,7 +21,7 @@
 }
 .sidebar button:hover { background: var(--color-semantic-surface-muted); }
 .sidebar button[aria-current] { background: var(--color-semantic-surface-current); }
-.sidebar button.other { color: var(--color-semantic-text-secondary); }
+.sidebar button.chat:not([aria-current]) { color: var(--color-semantic-text-secondary); }
 .sidebar span {
   min-width: 0;
   overflow: hidden;

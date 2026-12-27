@@ -1,4 +1,5 @@
 import type { ComponentType, Dispatch, ReactNode } from 'react'
+import type { ChatAction, ChatState } from './chat/state'
 import type { ActionFrame, Citation, Controls, RunRecord, RunSource } from '../shared/run'
 import type { ViewerAction, ViewerState } from '../shared/replay'
 import type { Tab } from '../shared/study'
@@ -26,17 +27,27 @@ export interface PageViewProps {
 export type PageView = ComponentType<PageViewProps>
 
 /**
+ * One chat. All of them stay mounted, so a hidden one keeps its scroll position
+ * and its run goes on.
  * The conversation never receives the condition or its tabs. It places the
  * card between the run summary and the response, and reports what was selected.
  */
 export interface ConversationProps {
+  readonly chat: ChatState
+  readonly dispatch: Dispatch<ChatAction>
+  readonly title: string
+  readonly hidden: boolean
+  /** Moves the focus to the composer each time it changes to a new object. */
+  readonly focus: object | null
+  readonly sidebarOpen: boolean
+  readonly onToggleSidebar: () => void
   readonly source: RunSource
   readonly PageView: PageView
   readonly viewerOpen: boolean
   readonly onToggleViewer: () => void
   readonly onCitation: (citation: Citation) => void
-  /** The finished run, or null when a new chat starts. */
-  readonly onRun: (run: RunRecord | null) => void
+  /** Called once the finished run has folded away. */
+  readonly onRun: (run: RunRecord) => void
   readonly renderRunCard: () => ReactNode
 }
 

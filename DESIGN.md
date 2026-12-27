@@ -613,7 +613,7 @@ The app fills the window, with a minimum height of 560px. From left to right it 
 
 The interface is flat. Borders and pale fills separate regions.
 
-- The composer has the only elevation shadow: `0 2px 10px rgba(23, 25, 28, 0.05)`.
+- Two things have an elevation shadow: the composer, `0 2px 10px rgba(23, 25, 28, 0.05)`, and the search dialog, `0 24px 64px rgba(23, 25, 28, 0.22)`.
 - Evidence highlights are drawn as shadows but do not suggest height. Buttons get a 3px white gap and a 3px blue ring. Rows and counts get a tight 2px ring.
 - The enlarged page covers the whole app, with no dimmed background.
 
@@ -624,7 +624,7 @@ Corners use one scale: 4, 8, 12, 16 and 20px, plus fully round. Components use a
 - **8px**: icon buttons, Back button, replay button, live tab, viewer badge, citation, tooltip.
 - **12px**: sidebar items, disclosure triggers, detail panels, activity trace, preview card, timeline step, page viewer, live address field.
 - **16px**: user message and run card.
-- **20px**: composer.
+- **20px**: composer and search dialog.
 - **Fully round**: Attach, Send, Stop, Remove reference, reply reference, step markers and replay ticks.
 - **4px**: skeleton bars.
 
@@ -666,7 +666,7 @@ The front matter covers fill, text color, type, corner and size. It cannot expre
 - **Replay controls.** The button is always at least 130px wide, so Previous, Next, the ticks and the status text never move when its label changes.
 - **Citations.** Numbered pale blue squares after a claim. Each opens the step that supports it.
 
-Hover is a muted gray fill. Focus is a 2px blue outline, 2px away from the control. The composer uses the same outline around the whole field, and its border does not change color.
+Hover is a muted gray fill. Focus is a 2px blue outline, 2px away from the control. The composer has no outline. Its text cursor shows the focus.
 
 ## Do's and Don'ts
 

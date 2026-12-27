@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useReducer, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import type { ConversationProps } from '../contracts'
 import type { RunRecord } from '../../shared/run'
 import { IconButton } from '../foundation/controls'
@@ -6,30 +6,31 @@ import sidebarIcon from '../foundation/assets/sidebar.svg'
 import { LivePanel } from '../live/LivePanel'
 import { Composer } from './Composer'
 import styles from './Conversation.module.css'
-import { chatTitle, Sidebar } from './Sidebar'
-import { newChat, nextMessage, reduceChat } from './state'
+import { nextMessage } from './state'
 import { timing } from './timing'
 import { isWorking } from './turn'
 import { TurnView } from './TurnView'
 import { useFollow } from './useFollow'
 
 export function Conversation(props: ConversationProps) {
+  const { chat, dispatch, title, hidden, focus, sidebarOpen, onToggleSidebar } = props
   const { source, PageView, viewerOpen, onToggleViewer, onCitation, onRun, renderRunCard } = props
-  const [state, dispatch] = useReducer(reduceChat, newChat)
-  const [sidebar, setSidebar] = useState(true)
   const input = useRef<HTMLInputElement>(null)
   const previewFooter = useRef<HTMLButtonElement>(null)
   const controller = useRef<AbortController>(null)
   const nextId = useRef(0)
 
-  const { turns, draft, reply, panel } = state
+  const { turns, draft, reply, panel } = chat
   const current = turns.at(-1)
   const phase = current?.phase
   const inChat = current !== undefined
   const working = phase !== undefined && isWorking(phase)
-  const { scroller, content, hold, resume } = useFollow(working || phase === 'folding', current?.id + ' ' + phase)
+  const { scroller, content, hold, resume } = useFollow(working || phase === 'folding', [current?.id, phase, hidden].join(' '))
 
   useEffect(() => () => controller.current?.abort(), [])
+  useEffect(() => {
+    if (focus && !hidden) input.current?.focus()
+  }, [focus, hidden])
 
   const finish = useEffectEvent((id: number, run: RunRecord) => {
     dispatch({ type: 'folded', id })
@@ -55,7 +56,7 @@ export function Conversation(props: ConversationProps) {
 
   function send() {
     input.current?.focus()
-    const message = nextMessage(state)
+    const message = nextMessage(chat)
     if (!message) return
     const id = nextId.current++
     resume()
@@ -68,13 +69,6 @@ export function Conversation(props: ConversationProps) {
     // Take effect now. The source confirms with its own event, which is then ignored.
     if (current) dispatch({ type: 'event', id: current.id, event: { type: 'stopped' } })
     input.current?.focus()
-  }
-
-  function startNewChat() {
-    controller.current?.abort()
-    resume()
-    dispatch({ type: 'new-chat' })
-    onRun(null)
   }
 
   function startReply(text: string) {
@@ -90,13 +84,12 @@ export function Conversation(props: ConversationProps) {
   }
 
   return (
-    <div className={styles.shell}>
-      {sidebar && <Sidebar inChat={inChat} onNewChat={startNewChat} />}
+    <div className={styles.chat} hidden={hidden}>
       <main className={styles.main} data-new={!inChat || undefined}>
         <header className={styles.header}>
           <IconButton className={styles.toggle} label="Toggle sidebar" icon={sidebarIcon} size={36}
-            aria-expanded={sidebar} onClick={() => setSidebar(!sidebar)} />
-          <h1>{inChat ? chatTitle : 'New chat'}</h1>
+            aria-expanded={sidebarOpen} onClick={onToggleSidebar} />
+          <h1>{title}</h1>
         </header>
         <section ref={scroller} className={styles.conversation} aria-label="Conversation">
           <div ref={content} className={styles.column}>
