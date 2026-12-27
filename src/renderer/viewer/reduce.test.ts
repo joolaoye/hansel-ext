@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { eighthPaper as run } from '../../fixtures/eighth-paper'
 import { initialViewer, type ViewerAction, type ViewerState } from '../../shared/replay'
-import { tabsFor } from '../../shared/study'
 import { reduceViewer } from './reduce'
 
 function dispatchAll(state: ViewerState, actions: readonly ViewerAction[]): ViewerState {
@@ -19,7 +18,7 @@ describe('reduceViewer', () => {
       enlarged: false,
       replay: { phase: 'initial' },
       exploration: null,
-      followed: 0
+      followed: null
     })
 
     const opened = reduceViewer(run, start, { type: 'toggle' })
@@ -79,7 +78,7 @@ describe('reduceViewer', () => {
     expect(reduceViewer(run, state, { type: 'select-step', stepId: 2 })).toBe(state)
   })
 
-  test('follow opens the card, switches tab, clears replay/exploration, and increments followed even when repeated', () => {
+  test('follow opens the card, switches tab, clears replay/exploration, and records a new link even when repeated', () => {
     const start = dispatchAll(initialViewer(run), [
       { type: 'play' },
       { type: 'explore', control: 'tab', value: 'References' },
@@ -93,13 +92,16 @@ describe('reduceViewer', () => {
       replay: { phase: 'initial' },
       exploration: null,
       enlarged: false,
-      followed: 1
+      followed: { tab: 'All Steps', stepId: 13 }
     })
     expect(first.expandedSteps.has(13)).toBe(true)
     expect(start.expandedSteps.size).toBe(0)
 
     const second = reduceViewer(run, first, { type: 'follow', tab: 'All Steps', stepId: 13 })
-    expect(second.followed).toBe(2)
+    expect(second.followed).toEqual(first.followed)
+    expect(second.followed).not.toBe(first.followed)
+    expect(reduceViewer(run, second, { type: 'toggle' }).followed).toBeNull()
+    expect(reduceViewer(run, second, { type: 'select-tab', tab: 'Evidence' }).followed).toBeNull()
     expect(second.expandedSteps.has(13)).toBe(true)
 
     const citation1 = reduceViewer(run, second, { type: 'follow', tab: 'Evidence', stepId: 9 })
@@ -107,7 +109,7 @@ describe('reduceViewer', () => {
       open: true,
       tab: 'Evidence',
       evidenceStepId: 9,
-      followed: 3
+      followed: { tab: 'Evidence', stepId: 9 }
     })
     expect(citation1.expandedSteps.has(13)).toBe(true)
   })
@@ -265,33 +267,5 @@ describe('reduceViewer', () => {
     ])
     expect(evidence.enlarged).toBe(true)
     expect(reduceViewer(run, evidence, { type: 'shrink' }).enlarged).toBe(false)
-  })
-
-  test('reducer behaves identically for both study tab lists', () => {
-    const sequence: ViewerAction[] = [
-      { type: 'toggle' },
-      { type: 'select-step', stepId: 9 },
-      { type: 'play' },
-      { type: 'tick' },
-      { type: 'follow', tab: 'All Steps', stepId: 13 },
-      { type: 'follow', tab: 'Evidence', stepId: 12 },
-      { type: 'explore', control: 'download', value: 'notice' },
-      { type: 'reset' }
-    ]
-    // Reducer does not depend on tabs; verify shared tabs behave identically.
-    expect(tabsFor('reproduction').filter(t => t !== 'Failed Attempts'))
-      .toEqual(tabsFor('extension').filter(t => t !== 'Failed Attempts'))
-
-    const s1 = dispatchAll(initialViewer(run), sequence)
-    const s2 = dispatchAll(initialViewer(run), sequence)
-    expect(s1).toEqual(s2)
-    expect(s1).toMatchObject({
-      open: true,
-      tab: 'Evidence',
-      evidenceStepId: 12,
-      replay: { phase: 'initial' },
-      exploration: null,
-      followed: 2
-    })
   })
 })

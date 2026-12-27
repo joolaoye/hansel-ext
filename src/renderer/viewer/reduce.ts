@@ -36,16 +36,18 @@ export const reduceViewer: ReduceViewer = (run, state, action) => {
           ...state,
           open: false,
           enlarged: false,
+          followed: null,
           replay: pauseIfPlaying(state.replay)
         }
       }
-      return { ...state, open: true }
+      return { ...state, open: true, followed: null }
 
     case 'select-tab': {
       if (action.tab === state.tab) return state
       const base: ViewerState = {
         ...state,
         tab: action.tab,
+        followed: null,
         ...clearPlayback(state)
       }
       if (action.tab === 'Failed Attempts') {
@@ -83,7 +85,7 @@ export const reduceViewer: ReduceViewer = (run, state, action) => {
         open: true,
         tab: action.tab,
         ...clearPlayback(state),
-        followed: state.followed + 1
+        followed: { tab: action.tab, stepId: action.stepId }
       }
       if (action.tab === 'Evidence') {
         const valid = run.evidence.some(entry => entry.stepId === action.stepId)

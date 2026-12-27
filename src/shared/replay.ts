@@ -15,8 +15,9 @@ export interface ViewerState {
   readonly replay: ReplayState
   // Discardable local values, never merged into a captured page.
   readonly exploration: Controls | null
-  // Counts followed links, so repeating one scrolls and focuses again.
-  readonly followed: number
+  // The last followed link, a new object each time so repeating one scrolls and
+  // focuses again. Cleared once the person opens, closes or switches views.
+  readonly followed: Citation | null
 }
 
 export type ViewerAction =
@@ -40,7 +41,7 @@ export function initialViewer(run: RunRecord): ViewerState {
   return {
     open: false, tab: 'Evidence', evidenceStepId: first.stepId,
     failedStepId: run.steps.find(step => step.kind === 'failed')?.id ?? null,
-    expandedSteps: new Set(), enlarged: false, replay: { phase: 'initial' }, exploration: null, followed: 0
+    expandedSteps: new Set(), enlarged: false, replay: { phase: 'initial' }, exploration: null, followed: null
   }
 }
 

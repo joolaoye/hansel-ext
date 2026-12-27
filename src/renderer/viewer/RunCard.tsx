@@ -8,6 +8,7 @@ import type { Tab } from '../../shared/study'
 import arrowLeft from '../foundation/assets/arrow-left.svg'
 import chevronDown from '../foundation/assets/chevron-down.svg'
 import chevronLeft from '../foundation/assets/chevron-left.svg'
+import chevronNext from '../foundation/assets/chevron-next.svg'
 import chevronRight from '../foundation/assets/chevron-right.svg'
 import expandIcon from '../foundation/assets/expand.svg'
 import pauseIcon from '../foundation/assets/pause.svg'
@@ -45,7 +46,7 @@ function buildDetailRows(step: StepRecord): Detail[] {
   if (step.kind === 'failed') {
     return [
       { label: 'Request', value: step.result.request },
-      { label: 'Response', value: step.result.response, failed: true },
+      { label: 'Response', value: step.result.response },
       { label: 'Message', value: step.result.message },
       { label: 'Page after', value: 'Not captured' }
     ]
@@ -68,10 +69,6 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
   const rowRefs = useRef<Map<number, HTMLButtonElement>>(new Map())
 
-  const lastFollowedRef = useRef(state.followed)
-  const prevExpandedRef = useRef<ReadonlySet<number>>(state.expandedSteps)
-  const pendingFocusStepRef = useRef<number | null>(null)
-  const lastFocusedAllStepsRef = useRef<number | null>(null)
   const wasEnlargedRef = useRef(state.enlarged)
 
   const evidenceByStep = useMemo(() => {
@@ -145,53 +142,30 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
     return () => window.clearInterval(timerId)
   }, [state.open, state.tab, state.exploration, state.replay.phase, state.evidenceStepId, state.failedStepId, dispatch])
 
-  // React to followed links (citations, View in All Steps, View in Evidence, View the page before it).
+  // Bring a followed link into view. The card may mount because of the link.
   useEffect(() => {
-    if (!state.open || state.followed === lastFollowedRef.current) {
-      prevExpandedRef.current = state.expandedSteps
-      return
-    }
-    lastFollowedRef.current = state.followed
-
+    if (!state.followed) return
     cardRef.current?.scrollIntoView({ block: 'nearest' })
-
-    if (state.tab === 'All Steps') {
-      let targetStepId = pendingFocusStepRef.current
-      pendingFocusStepRef.current = null
-
-      if (targetStepId === null) {
-        for (const id of state.expandedSteps) {
-          if (!prevExpandedRef.current.has(id)) {
-            targetStepId = id
-          }
-        }
-      }
-      if (targetStepId === null && lastFocusedAllStepsRef.current !== null && state.expandedSteps.has(lastFocusedAllStepsRef.current)) {
-        targetStepId = lastFocusedAllStepsRef.current
-      }
-      if (targetStepId === null) {
-        const failedExpanded = failedSteps.find(step => state.expandedSteps.has(step.id))
-        targetStepId = failedExpanded?.id ?? Array.from(state.expandedSteps).at(-1) ?? null
-      }
-
-      if (targetStepId !== null) {
-        lastFocusedAllStepsRef.current = targetStepId
-        const rowBtn = rowRefs.current.get(targetStepId)
-        rowBtn?.focus()
-      }
+    if (state.followed.tab === 'All Steps') {
+      const row = rowRefs.current.get(state.followed.stepId)
+      // The parent holds the row and its open details.
+      row?.parentElement?.scrollIntoView({ block: 'nearest' })
+      row?.focus({ preventScroll: true })
     }
-
-    prevExpandedRef.current = state.expandedSteps
-  }, [state.open, state.followed, state.tab, state.expandedSteps, failedSteps])
+  }, [state.followed])
 
   // Focus management for the enlarged page dialog.
   useEffect(() => {
+    // The app behind the overlay must not be reachable or announced twice.
+    const app = document.getElementById('root')
+    if (app) app.inert = state.open && state.enlarged
     if (state.open && state.enlarged) {
       backButtonRef.current?.focus()
     } else if (wasEnlargedRef.current && !state.enlarged) {
       enlargeButtonRef.current?.focus()
     }
     wasEnlargedRef.current = state.open && state.enlarged
+    return () => { if (app) app.inert = false }
   }, [state.open, state.enlarged])
 
   // Escape closes enlarged view, Tab stays inside it.
@@ -229,13 +203,8 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
     [dispatch]
   )
 
-  const handleFollow = useCallback(
-    (tab: 'Evidence' | 'All Steps', stepId: number) => {
-      if (tab === 'All Steps') pendingFocusStepRef.current = stepId
-      dispatch({ type: 'follow', tab, stepId })
-    },
-    [dispatch]
-  )
+  const handleFollow = (tab: 'Evidence' | 'All Steps', stepId: number) =>
+    dispatch({ type: 'follow', tab, stepId })
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
     let nextIndex: number | null = null
@@ -347,7 +316,7 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
                 />
                 <IconButton
                   label="Next action"
-                  icon={chevronRight}
+                  icon={chevronNext}
                   size={32}
                   onClick={() => dispatch({ type: 'next' })}
                 />

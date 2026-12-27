@@ -42,7 +42,7 @@ const search: PageSnapshot = {
   ]
 }
 const issue: PageSnapshot = {
-  kind: 'issue', title: 'Small Catchments', address: 'smallcatchments.example/14/3', volume: 'Volume 14, Issue 3',
+  kind: 'issue', title: 'Small Catchments', address: 'smallcatchments.example/14/3', volume: 'Volume 14, Issue 3', heading: 'In this issue',
   contents: ['Editorial: Reading a Dry Creek', eighth.title, 'Counting Springs by Walking', 'What a Culvert Remembers'],
   linked: eighth.title
 }
@@ -62,7 +62,7 @@ const article: PageSnapshot = {
 const refusal = {
   request: article.address + '.pdf',
   response: '403 Forbidden',
-  message: 'This PDF is not included in your current access.'
+  message: '“This PDF is not included in your current access.”'
 }
 
 function action(page: PageSnapshot, target: string, label: string, liveMs = 1300): RecordedAction {

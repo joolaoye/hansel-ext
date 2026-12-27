@@ -16,7 +16,7 @@ export type PageContent =
   | { readonly kind: 'paper'; readonly journal: string; readonly author: string; readonly heading: string; readonly body: string }
   | { readonly kind: 'drive'; readonly count: string; readonly files: readonly { readonly name: string; readonly size: string }[] }
   | { readonly kind: 'search'; readonly query: string; readonly results: readonly { readonly site: string; readonly title: string }[] }
-  | { readonly kind: 'issue'; readonly volume: string; readonly contents: readonly string[]; readonly linked: string }
+  | { readonly kind: 'issue'; readonly volume: string; readonly heading: string; readonly contents: readonly string[]; readonly linked: string }
   | {
       readonly kind: 'article'; readonly volume: string; readonly type: string
       readonly heading: string; readonly authors: string; readonly abstract: string
