@@ -51,6 +51,7 @@ colors:
     current: "{colors.palette.gray-14}"
     selected: "{colors.palette.blue-07}"
     inverse: "{colors.palette.gray-01}"
+    scrim: "rgba(23, 25, 28, 0.32)"
   border:
     divider: "{colors.palette.gray-13}"
     row: "{colors.palette.gray-15}"
@@ -188,6 +189,7 @@ rounded:
   message: "{rounded.lg}"
   composer: "{rounded.xl}"
   sidebar-item: "{rounded.md}"
+  dialog: "{rounded.xl}"
   recorded:
     row: 6px
     notice: 8px
@@ -243,6 +245,7 @@ spacing:
     breakpoint-stack: 900px
     breakpoint-timeline: 700px
     replay-button-min-width: 130px
+    search-width: 600px
   border-width:
     hairline: 1px
     emphasis: 1.5px
@@ -303,14 +306,12 @@ motion:
     timingFunction: ease-in-out
 components:
   sidebar-item:
-    textColor: "{colors.text.default}"
+    textColor: "{colors.text.secondary}"
     typography: "{typography.body}"
     rounded: "{rounded.sidebar-item}"
     height: "{spacing.size.control-lg}"
   sidebar-item-hover:
     backgroundColor: "{colors.surface.muted}"
-  sidebar-item-chat:
-    textColor: "{colors.text.secondary}"
   sidebar-item-current:
     backgroundColor: "{colors.surface.current}"
     textColor: "{colors.text.default}"
@@ -332,6 +333,7 @@ components:
     rounded: "{rounded.control}"
     size: "{spacing.size.control-md}"
   icon-button-38:
+    textColor: "{colors.text.secondary}"
     rounded: "{rounded.full}"
     size: "{spacing.size.control-lg}"
   icon-button-hover:
@@ -352,6 +354,42 @@ components:
     textColor: "{colors.text.on-fill}"
     rounded: "{rounded.full}"
     size: "{spacing.size.control-lg}"
+  file-card:
+    backgroundColor: "{colors.surface.muted}"
+    textColor: "{colors.text.default}"
+    typography: "{typography.caption-strong}"
+    rounded: "{rounded.card}"
+    width: 260px
+  file-card-size:
+    backgroundColor: "{colors.surface.muted}"
+    textColor: "{colors.text.muted}"
+    typography: "{typography.micro}"
+  file-card-icon:
+    backgroundColor: "{colors.surface.default}"
+    textColor: "{colors.text.secondary}"
+    rounded: "{rounded.control}"
+    size: "{spacing.space-38}"
+  search-dialog:
+    backgroundColor: "{colors.surface.default}"
+    textColor: "{colors.text.default}"
+    typography: "{typography.body}"
+    rounded: "{rounded.dialog}"
+    width: "{spacing.size.search-width}"
+  search-row:
+    textColor: "{colors.text.default}"
+    typography: "{typography.ui}"
+    rounded: "{rounded.sidebar-item}"
+    height: 44px
+  search-row-active:
+    backgroundColor: "{colors.surface.muted}"
+  search-label:
+    textColor: "{colors.text.muted}"
+    typography: "{typography.caption}"
+  search-key:
+    backgroundColor: "{colors.surface.default}"
+    textColor: "{colors.text.muted}"
+    typography: "{typography.micro}"
+    rounded: "{rounded.xs}"
   reply-reference:
     backgroundColor: "{colors.surface.muted}"
     textColor: "{colors.text.secondary}"
@@ -419,6 +457,8 @@ components:
     typography: "{typography.ui-strong}"
   trace-row-hover:
     textColor: "{colors.text.default}"
+  trace-row-open:
+    textColor: "{colors.text.default}"
   trace-row-number:
     textColor: "{colors.text.muted}"
     typography: "{typography.caption}"
@@ -468,9 +508,11 @@ components:
     textColor: "{colors.text.muted}"
     typography: "{typography.micro}"
   timeline-step:
-    textColor: "{colors.text.default}"
+    textColor: "{colors.text.muted}"
     typography: "{typography.ui-strong}"
     rounded: "{rounded.card}"
+  timeline-step-hover:
+    textColor: "{colors.text.default}"
   timeline-step-selected:
     backgroundColor: "{colors.surface.selected}"
     textColor: "{colors.text.default}"
@@ -576,8 +618,8 @@ There is one theme, light.
 `palette` holds the raw colors. Every other group is a role that points to one of them. Use the roles, not the palette.
 
 - **Primary (#2459C4)** fills Send, once there is text, and Stop. The same blue colors text buttons, citation numbers, focus outlines, the spinner and replay progress.
-- **Text** has four working grays: default #17191C, secondary #45494F, detail #3B4048 and muted #5F646B. Detail is only for the body of a selected timeline step. Placeholder #757575 is only for the empty composer.
-- **Surfaces** are white, subtle #F7F8F9 for the sidebar and viewer header, muted #F3F4F6 for hover and detail panels, and current #E8EAED for the current chat.
+- **Text** has four working grays: default #17191C, secondary #45494F, detail #3B4048 and muted #5F646B. What is open, active or selected is near-black. Settled rows, sidebar items and unselected steps are gray. Detail is only for the body of a selected timeline step. Placeholder #757575 is only for the empty composer.
+- **Surfaces** are white, subtle #F7F8F9 for the sidebar and viewer header, muted #F3F4F6 for hover and detail panels, and current #E8EAED for the current chat. Search dims the app behind it with 32% near-black.
 - **Selected (#E9F1FE)** is behind user messages, citations, the selected timeline step and highlighted evidence.
 - **Borders** are light. Row #ECEEF1 separates list rows. Divider #E6E8EB separates sections and outlines cards. Frame #D9DDE2 outlines the page viewer and the Back button. The composer uses the same gray through its own role, `border.composer`.
 - **Strong control border (#858A92)** is for a control that nothing else identifies. No component uses it now.
@@ -595,9 +637,9 @@ Product text uses weights 400 and 500. Weight 600 appears only on recorded pages
 
 - The new-chat greeting is 26px.
 - Assistant messages are 15px with a line height of 1.6.
-- User messages, the composer, the sidebar, titles and interface rows are 14px. Weight 500 marks a title or the active item.
+- User messages, the composer, the sidebar, titles, search and interface rows are 14px. Weight 500 marks a title or the active item.
 - Details, captions, notes and text buttons are 13px.
-- Counts, step markers, citations and tooltips are 12px.
+- Counts, step markers, citations, tooltips, file sizes and search keys are 12px.
 
 Recorded pages scale their text from a base of 15px, or 17px when enlarged.
 
@@ -610,6 +652,7 @@ The app fills the window, with a minimum height of 560px. From left to right it 
 - The conversation scrolls between the chat header and the composer, which both stay in place.
 - The composer is centered, up to 888px wide in a chat and 680px on a new chat.
 - Traces, the preview and the run card sit inside the composer: 14px from each edge, less in narrow windows. Text sits 10px further in, up to 840px wide.
+- The composer is one row until there are files or a second line of text. Then the text takes the full width and the buttons move below it.
 - User messages align right, up to 78% of the conversation width. Everything else aligns left.
 - A disclosure trigger is as wide as its label, which lines up with the prose. Opening it moves content down, never sideways.
 - An answer starts 38px below the message, and the next message 56px below the last answer.
@@ -632,12 +675,12 @@ The interface is flat. Borders and pale fills separate regions.
 
 Corners use one scale: 4, 8, 12, 16 and 20px, plus fully round. Components use a role that points to a step.
 
-- **8px**: icon buttons, Back button, replay button, live tab, viewer badge, citation, tooltip.
-- **12px**: sidebar items, disclosure triggers, detail panels, preview card, timeline step, page viewer, live address field.
+- **8px**: icon buttons, Back button, replay button, live tab, viewer badge, citation, tooltip, file icon tile.
+- **12px**: sidebar items, search rows, file cards, disclosure triggers, detail panels, preview card, timeline step, page viewer, live address field.
 - **16px**: user message, activity trace and run card.
 - **20px**: composer and search dialog.
-- **Fully round**: Attach, Send, Stop, Remove reference, reply reference, step markers and replay ticks.
-- **4px**: skeleton bars.
+- **Fully round**: Attach, Send, Stop, Remove reference, Remove file, reply reference, step markers and replay ticks.
+- **4px**: skeleton bars and search keys.
 
 Corners inside recorded pages have their own values, under `rounded.recorded`, and do not follow this scale.
 
@@ -649,7 +692,7 @@ Icons come from Lucide: line drawings with rounded ends, in the current text col
 
 One curve, `cubic-bezier(0.3, 0.7, 0.2, 1)`, handles things that move or resize. Fades use `ease-out` or `ease`. Steady progress uses `linear`.
 
-- Tooltips fade in 120ms and new content in 220ms.
+- Tooltips and the search dialog fade in 120ms and new content in 220ms.
 - Disclosures take 300ms. The panel, composer and preview all resize in 420ms, so they move together.
 - The assistant message is revealed from left to right in 450ms.
 - The spinner and the opening skeleton repeat until the state changes.
@@ -670,14 +713,17 @@ With `prefers-reduced-motion: reduce`, turn off every animation and transition. 
 
 The front matter covers fill, text color, type, corner and size. It cannot express borders, uneven padding or every state, so read `@design-system/COMPONENTS.md` before building one.
 
-- **Composer.** One rounded field with Attach on the left and a round blue action on the right. Send becomes Stop while the agent works. A reply reference sits inside the field, above the input.
+- **Composer.** One rounded field with Attach, a paperclip, on the left and a round blue action on the right. Send becomes Stop while the agent works. A reply reference and file cards sit inside the field, above the input.
+- **File cards.** An icon, the name, and the type and size. They show in the composer and above the sent message.
+- **Search.** A centered dialog over the dimmed app. The row that Enter opens is gray, and the match is semibold.
 - **Messages.** The user has a pale blue bubble. The assistant has no container.
 - **Activity.** While the agent works, a disclosure labelled "Using browser" sits above a small live preview. After the run it reads "Visited 12 pages, 1 failed attempt".
 - **Run card.** Tabs for Evidence, Failed Attempts and All Steps. The first two pair a timeline with a page viewer. The third is a list of actions that open to show their results.
+- **Trace rows.** The activity trace and All Steps share one row: the action, then its arrow. Results stay in the details.
 - **Replay controls.** The button is always at least 130px wide, so Previous, Next, the ticks and the status text never move when its label changes.
 - **Citations.** Numbered pale blue squares after a claim. Each opens the step that supports it.
 
-Hover is a muted gray fill. Focus is a 2px blue outline, 2px away from the control. The composer has no outline. Its text cursor shows the focus.
+Hover is a muted gray fill. Disclosures, trace rows and unselected steps darken their text instead. Focus is a 2px blue outline, 2px away from the control. The composer and search inputs have no outline. Their text cursor shows the focus.
 
 ## Do's and Don'ts
 

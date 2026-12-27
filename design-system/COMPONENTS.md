@@ -98,15 +98,13 @@ States: default, hover, current (`surface.current` fill), focus.
 
 52px tall, padding 0/20px, 8px gap. Toggle sidebar in `text.secondary` and the chat title in `title`. The title is "New chat" until a request is sent.
 
-### Search dialog
+### Search dialog `48:1204`
 
-Approved as a mockup. It is not in Figma yet, and neither are its tokens: `surface.scrim`, `radius.dialog`, `size.search-width` and `shadow.dialog`.
-
-- 600px wide, 112px from the top, `surface.default` fill, over `surface.scrim`. In small windows it keeps 16px at the sides.
+- 600px wide (`size.search-width`), 112px from the top, `surface.default` fill, `radius.dialog`, `shadow.dialog`, over `surface.scrim`. In small windows it keeps 16px at the sides.
 - The input row is 60px tall, with `body` text and Close (16px icon). A 1px `border.divider` separates it from the list.
-- Group labels are `caption`, `text.muted`. Rows are at least 44px tall, with a 16px icon, the title in `ui` and an optional excerpt in `caption`, `text.muted`. The match is semibold.
+- Group labels are `caption`, `text.muted`. Rows (`48:1114`) are at least 44px tall, with a 16px icon, the title in `ui` and an optional excerpt in `caption`, `text.muted`. The match is semibold.
 - The active row has a `surface.muted` fill and shows ↵. New chat shows its shortcut.
-- The footer lists the keys in `caption`, `text.muted`.
+- The footer lists the keys in `caption`, `text.muted`. A key (`48:1084`) is `micro`, `text.muted`, padding 1/6px, `radius.xs`, with a 1px `border.divider` outline.
 
 Variants: recents, results, no match.
 
@@ -132,15 +130,17 @@ Variants: recents, results, no match.
 - The maximum width is 680px on a new chat and 888px in a chat.
 - An optional reply reference sits above the input row, 9px from the top and sides. File cards come after it, 12px from the top and sides.
 
-Variants: Send or Stop, placeholder or typed text, one row or stacked. Focus shows only the text cursor. The stacked layout is not in Figma yet.
+Variants: Send or Stop, placeholder or typed text, one row or stacked. Focus shows only the text cursor.
 
-### File card
+The border has 1.36:1 contrast on white, so do not rely on it alone to show the input.
 
-260px wide, `surface.muted` fill, `radius.card`, padding 8/18/8/8px, 10px gap. A 38px white tile with a 1px `border.divider` outline and `radius.control` holds a 16px icon. Beside it are the name in `caption-strong` and the type and size in `micro`, `text.muted`, such as "PDF · 1.1 MB". It is not in Figma yet.
+### File card `48:1236`
+
+260px wide, `surface.muted` fill, `radius.card`, padding 8/18/8/8px, 10px gap. A 38px white tile with a 1px `border.divider` outline and `radius.control` holds a 16px icon. Beside it are the name in `caption-strong` and the type and size in `micro`, `text.muted`, such as "PDF · 1.1 MB".
 
 In the composer, Remove is a 24px round button on the top right corner. It shows on hover and on keyboard focus.
 
-The border has 1.36:1 contrast on white, so do not rely on it alone to show the input.
+States: default, hover, focus.
 
 ## Live run
 
@@ -158,7 +158,7 @@ In All Steps the panel can end with a text button.
 
 ### Trace row `8:346`
 
-The activity trace and All Steps share this row. It is not in Figma yet, where activity rows and All Steps rows still have their earlier layouts.
+The activity trace and All Steps share this row.
 
 At least 38px tall, padding 7/12px, or 7/18px in All Steps, with text in `ui`. The action comes first and the arrow follows the last word, even when a long action wraps. The whole row can be clicked.
 
@@ -219,7 +219,7 @@ The Failed Attempts tab can be removed for the reproduction version.
 - **Failed:** adds "Failed" after the title. When selected, the body shows "What the agent tried", "What got in the way" and a "View in All Steps" text button.
 - **Connector:** 1.5px `misc.timeline-connector`. Solid when the next step follows directly, dashed when steps were skipped, none after the last step.
 
-States: default, focus. Focus outlines the button row only.
+States: default, hover, focus. Hover only darkens an unselected title. Focus outlines the button row only.
 
 ### Page viewer `10:384`
 
@@ -279,21 +279,21 @@ Three product elements can appear on them:
 - **Click mark:** `shadow.evidence-ring` around the control, with one `misc.agent-touch` ripple. Searching gets the ring only.
 - **In-page notice:** `surface.muted` fill, `recorded.radius.notice`, Geist text.
 
-## Icons
+## Icons `0:1`
 
 Use [Lucide](https://lucide.dev/icons) for every interface icon, from the `lucide-react` package through `foundation/Icon.tsx`. Do not draw or copy new SVG files. Icons take the current text color unless noted. Names in parentheses are the Figma components, where they differ.
 
 | Lucide icon | Size | Stroke | Used for |
 |---|---|---|---|
-| message-circle | 16 | 1.25 | Search results. Not in Figma yet |
+| message-circle | 16 | 1.25 | Chats in Search |
 | square-pen (compose), search | 16 | 1.25 | New chat, Search |
 | panel-left (sidebar) | 16 | 1.25 | Toggle sidebar, in `text.secondary` |
 | copy, check, reply | 16 | 1.25 | Response actions, in `text.muted` |
-| paperclip | 16 | 1.25 | Attach, in `text.secondary`. Figma still shows a plus |
+| paperclip | 16 | 1.25 | Attach, in `text.secondary` |
 | arrow-up | 16 | 1.25 | Send |
 | maximize-2 (expand) | 16 | 1.25 | Enlarge |
 | globe, arrow-left, reply (reply-small) | 14 | 1.25 | Browser tab, Back button, reply reference |
-| file-text, file-image, file-archive | 16 | 1.25 | File cards, in `text.secondary`. Not in Figma yet |
+| file-text, file-image, file-archive | 16 | 1.25 | File cards, in `text.secondary` |
 | chevron-right, chevron-down | 12 | 1.5 | Closed and open disclosures |
 | chevron-left, chevron-right | 16 | 1.25 | Previous, Next |
 | x (close) | 16 | 1.25 | Hide panel, in `text.secondary`, and Close search |
@@ -315,6 +315,6 @@ These stay as custom drawings in `foundation/assets/`, because they are part of 
 
 - The sidebar is fixed. The main column stacks the chat header, the conversation and the composer.
 - Only the conversation scrolls. Its padding is 20/32/28/32px, and its content is centered.
-- The composer is 888px wide, the run card 860px and the text column 840px, all centered. The frame in Figma still has an 840px composer.
+- The composer is 888px wide, the run card 860px and the text column 840px, all centered.
 - Space above each block: next message 56px, acknowledgment 38px, run summary 10px, run card 8px, response 18px, response actions 6px.
 - The composer area has 32px side padding and 22px below. At 1200px and below, both side paddings are 16px.
