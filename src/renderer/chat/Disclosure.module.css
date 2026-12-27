@@ -1,0 +1,15 @@
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: 100%;
+  min-height: var(--size-control-lg);
+  padding-inline: var(--space-10);
+  border-radius: var(--radius-panel);
+  color: var(--color-semantic-text-muted);
+  text-align: left;
+}
+.trigger:hover { color: var(--color-semantic-text-default); }
+.trigger strong { color: var(--color-semantic-text-error); font: var(--typography-title); }
+.spinner { flex: none; animation: spin var(--motion-transition-spinner) infinite; }
+@keyframes spin { to { rotate: 1turn; } }

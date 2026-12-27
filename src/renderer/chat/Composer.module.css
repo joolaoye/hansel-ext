@@ -1,0 +1,81 @@
+.composer {
+  width: 100%;
+  max-width: var(--size-conversation-max-width);
+  margin-inline: auto;
+  border: var(--border-width-hairline) solid var(--color-semantic-border-composer);
+  border-radius: var(--radius-composer);
+  background: var(--color-semantic-surface-default);
+  box-shadow: var(--shadow-composer);
+  transition: max-width var(--motion-transition-panel);
+}
+.composer[data-new] { max-width: var(--size-composer-max-width-new); }
+.row {
+  /* Everything in a row but the text: two 38px buttons, two gaps, and the padding. A little is spare. */
+  --beside: 114px;
+  display: grid;
+  grid-template: 'attach input action' auto / auto minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: var(--space-6);
+  min-height: var(--size-composer-row-min-height);
+  padding: calc((var(--size-composer-row-min-height) - var(--size-control-lg)) / 2) var(--space-9);
+}
+.row[data-stacked] {
+  grid-template: 'input input input' auto 'attach . action' auto / auto minmax(0, 1fr) auto;
+  row-gap: var(--space-4);
+}
+.attach { grid-area: attach; color: var(--color-semantic-text-secondary); }
+.row > :last-child { grid-area: action; }
+/* No focus outline. The text cursor shows where typing goes. */
+.row textarea {
+  grid-area: input;
+  width: 100%;
+  min-width: 0;
+  /* Grows with the text, then scrolls after eight lines. */
+  field-sizing: content;
+  min-height: var(--size-control-lg);
+  max-height: min(8lh + var(--size-control-lg) - 1lh, 25vh);
+  padding: calc((var(--size-control-lg) - 1lh) / 2) var(--space-2);
+  border: 0;
+  outline: none;
+  background: none;
+  overflow-wrap: anywhere;
+  resize: none;
+}
+/* Lines the text up with the paperclip below it. */
+.row[data-stacked] textarea { padding-inline: var(--space-11); }
+.row textarea::placeholder { color: var(--color-semantic-text-placeholder); opacity: 1; }
+.action {
+  display: grid;
+  place-items: center;
+  width: var(--size-control-lg);
+  height: var(--size-control-lg);
+  border-radius: var(--radius-full);
+  background: var(--color-semantic-action-primary);
+  color: var(--color-semantic-text-on-fill);
+}
+.action[data-stop] svg { fill: currentColor; }
+/* Nothing to send yet. A click still moves the focus to the input. */
+.action[data-empty] {
+  background: var(--color-semantic-surface-current);
+  color: var(--color-semantic-text-muted);
+  cursor: default;
+}
+.composer .files { padding: var(--space-12) var(--space-12) 0; }
+.reply {
+  margin: var(--space-9) var(--space-9) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-9);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-13);
+  border-radius: var(--radius-round-control);
+  background: var(--color-semantic-surface-muted);
+  color: var(--color-semantic-text-secondary);
+  font: var(--typography-caption);
+}
+.reply span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

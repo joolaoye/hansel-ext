@@ -1,0 +1,4 @@
+.trace {
+  border: var(--border-width-hairline) solid var(--color-semantic-border-divider);
+  border-radius: var(--radius-run-card);
+}

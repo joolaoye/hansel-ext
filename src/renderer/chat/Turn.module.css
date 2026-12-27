@@ -1,0 +1,94 @@
+/* Triggers, traces and cards fill the column. Everything else sits 10px inside it. */
+.turn > * { margin-inline: var(--space-10); }
+.turn + .turn { margin-top: var(--space-56); }
+.turn > .browsing, .turn > .summary, .turn > .run { margin-inline: 0; }
+.turn p { margin-block: 0; }
+
+.turn .prompt {
+  width: fit-content;
+  max-width: calc(0.78 * (100% - 2 * var(--space-10)));
+  margin-left: auto;
+  padding: var(--space-11) var(--space-18);
+  border-radius: var(--radius-message);
+  background: var(--color-semantic-surface-selected);
+  color: var(--color-semantic-text-on-user-message);
+  font: var(--typography-body);
+  overflow-wrap: anywhere;
+  animation: rise var(--motion-transition-message-rise);
+}
+.prompt .quote {
+  margin-bottom: var(--space-5);
+  color: var(--color-semantic-text-quote);
+  font: var(--typography-caption-quote);
+}
+.prompt .text { white-space: pre-wrap; }
+.turn .files {
+  justify-content: flex-end;
+  margin-bottom: var(--space-8);
+  animation: rise var(--motion-transition-message-rise);
+}
+.turn .acknowledgment {
+  margin-top: var(--space-38);
+  font: var(--typography-assistant-message);
+  animation: reveal var(--motion-transition-message-reveal);
+}
+.thinking {
+  display: flex;
+  align-items: center;
+  gap: var(--space-9);
+  min-height: var(--size-control-lg);
+  /* Centers the word where the acknowledgment will appear. */
+  margin-top: var(--space-32);
+  color: var(--color-semantic-text-muted);
+  animation: appear var(--motion-transition-fade-in);
+}
+.browsing { margin-top: var(--space-10); animation: appear var(--motion-transition-fade-in); }
+.trace { padding-top: var(--space-8); }
+.preview { padding-top: var(--space-8); }
+.summary { margin-top: var(--space-10); }
+.card { padding-top: var(--space-8); animation: appear var(--motion-transition-fade-in); }
+.turn .note { margin-top: var(--space-10); color: var(--color-semantic-text-muted); font: var(--typography-ui); }
+.turn .prompt + .note { margin-top: var(--space-38); }
+
+.response {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-9);
+  margin-top: var(--space-18);
+  font: var(--typography-assistant-message);
+  animation: reveal var(--motion-transition-message-reveal);
+}
+.claim button {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--size-citation);
+  min-height: var(--size-citation);
+  margin-left: var(--space-4);
+  border-radius: var(--radius-badge);
+  background: var(--color-semantic-surface-selected);
+  color: var(--color-semantic-text-link);
+  font: var(--typography-citation);
+  vertical-align: middle;
+}
+.turn .actions {
+  display: flex;
+  color: var(--color-semantic-text-muted);
+  gap: var(--space-2);
+  /* The first icon, not its hover area, lines up with the text. */
+  margin: var(--space-6) 0 0 var(--space-2);
+}
+.announced {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes appear { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(var(--space-12)); } }
+@keyframes reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}

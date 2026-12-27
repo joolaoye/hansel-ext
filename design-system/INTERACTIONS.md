@@ -12,10 +12,10 @@ How the interface behaves. The look of each state is in [COMPONENTS.md](COMPONEN
 | Opening | After the acknowledgment | "Using browser" and the skeleton preview | 500ms |
 | Running | The browser is open | Live preview, live panel, activity trace | The last action ends, or Stop |
 | Folding | The run finishes | The panel closes and the preview collapses | 420ms with the panel open, 300ms without |
-| Done | After folding | "Visited 12 pages, 1 failed attempt", the response, Copy, Reply | New chat |
+| Done | After folding | "Visited 12 pages, 1 failed attempt", the response, Copy, Reply | It stays |
 | Stopped | Stop, at any point from thinking to running | "You stopped this response.", and "Used browser" if the browser had opened | The person sends text |
 
-The run is scripted. Any text starts the same run, and the typed text becomes the message. Each action lasts 1300ms, except opening a paper (850ms), saving it (750ms), a timeout (1700ms) and the refused download (2200ms).
+The run is scripted. Any text starts the same run, and the typed text becomes the message. Each action lasts 1300ms, except opening a paper (750ms), saving it (850ms), a timeout (1700ms) and the refused download (2200ms).
 
 ## Composer
 
@@ -23,8 +23,11 @@ The run is scripted. Any text starts the same run, and the typed text becomes th
 |---|---|
 | Enter or Send, with text, on a new or stopped chat | Starts a run. A stopped turn stays above the new one |
 | Enter or Send, with text, after a response | Adds the message, with its quote if replying, then a note that follow-ups are not answered |
-| Enter or Send, with no text | Sends nothing. Focus returns to the input |
+| Enter or Send, with no text | Sends nothing. Send is gray until there is text. Focus returns to the input |
 | Enter while the agent works | Sends nothing. The draft is kept |
+| Enter or Send during folding | Sends nothing. The draft is kept until folding finishes |
+| Shift+Enter | Adds a line. The input grows to eight lines, or a quarter of the window, then scrolls |
+| Attach | Opens the file picker. Chosen files appear as cards above the input, each with a Remove button, and focus returns to the input |
 | Enter while composing text with an input method | Does not send |
 | Escape while replying | Removes the reply reference |
 | Stop | Stops the run. Focus returns to the input |
@@ -35,6 +38,8 @@ The input is never disabled. The composer stays in place while the conversation 
 
 - The activity trace is closed by default. Only the person opens it.
 - Rows appear as each job begins. The active job is in the present tense and medium weight. Settled jobs are in the past tense and regular weight.
+- Steps 10 to 12 share the row "Found the eighth paper". A failed row shows no detail until the response arrives, then "Download the PDF", "Failed" and "Access denied".
+- A stopped row keeps the present tense in regular weight, such as "Saving papers to Drive, 4 of 8 saved".
 - The conversation follows new content only while it is within 48px of the bottom. Opening the trace or one of its rows stops this, so the reading position holds.
 - The preview footer hides or shows the live panel. The panel also has a close button. Hiding the panel enlarges the preview.
 - The preview footer is disabled while the browser opens.
@@ -46,16 +51,36 @@ The input is never disabled. The composer stays in place while the conversation 
 | Action | Result |
 |---|---|
 | Select "Visited 12 pages…" | Opens or closes the card. The first opening shows Evidence at its first step |
+| Collapse and reopen the card | Pause playback and retain the selected tab and step |
 | Select a tab | Switches view and clears replay and exploration. Failed Attempts starts at the first failure. Evidence keeps its last step |
+| Left or Right arrow on a tab | Move focus and selection between the tabs available in this condition |
+| Home or End on a tab | Move focus and selection to the first or last available tab |
 | Select a timeline step | Shows that page from the top and clears replay and exploration |
 | Citation 1 | Opens Evidence at step 9 and scrolls the card into view |
 | Citation 2 | Opens All Steps with step 13 expanded and focused |
 | View in All Steps | Opens All Steps with that step expanded and focused |
 | View this page in Evidence | Opens Evidence at that step |
 | View the page before it | Opens Evidence at the last page captured before the failure |
-| Select an All Steps row | Opens or closes it. Several can be open |
+| Select an All Steps row | Opens or closes its details, where the result is. Several can be open |
 
 The card changes height with its tab. Content below moves with it and never overlaps.
+
+### Eighth-paper recording
+
+Both conditions use one recording. The first expansion selects Evidence step 1. Evidence contains steps 1, 9 and 12. Only the extension inserts Failed Attempts between Evidence and All Steps. Both conditions include the same 14 All Steps rows and both citations.
+
+| Step | Recorded actions in order | Replay surface |
+|---|---|---|
+| 1 | Open the reading list → read eight titles → locate row 8 | Evidence |
+| 2–8 | Open each paper → save its PDF to Drive | None |
+| 9 | Open the Drive folder → check filenames → read “7 files” | Evidence |
+| 10 | Search for the eighth paper | None |
+| 11 | Open the journal issue | None |
+| 12 | Click “Slow Water” in the issue → open the article → read the access options | Evidence |
+| 13 | Click Download PDF on the article → receive 403 Forbidden | Failed Attempts |
+| 14 | End the run with seven saved papers | None |
+
+Step 12 highlights both controls. Reading them does not activate either one. Step 13 starts on the article and ends on a recorded response with no captured page. Its All Steps row in both conditions links back to step 12. Keep the untried option visible without adding a conclusion about it.
 
 ### Replay
 
@@ -71,21 +96,41 @@ The card changes height with its tab. Content below moves with it and never over
 - Before playback the page shows its end state. Previous goes to the second-to-last action and Next to the first.
 - The status text names the current action. Before playback it gives the total, such as "3 actions recorded".
 - Previous, Next, the ticks and the status text stay in the same place in every state.
-- The agent cursor moves to the control being used. The page scrolls if that control is out of view.
+- The agent cursor moves to the control being used. The page scrolls if that control is out of view. When the agent reads the access options, the cursor's tip rests between the two buttons, so neither looks chosen.
+- On arrival, the cursor says what the agent is doing. **Reading** sweeps a tint over the words. **Clicking** rings the control, presses it in and sends out a ripple. **Searching** rings the search box. Each action in the recording says which one it is, and both versions show the same.
+- On a new live page the cursor is already in place, so nothing waits for it.
 - An attempt with no recorded actions shows a note instead of the controls.
 
 In Evidence, rings mark what the agent read before playback and on the last action. They are hidden during the actions between and during exploration.
 
 ### Exploration
 
-- Using a control on a recorded page starts an exploration. The frame becomes dashed, the badge reads "Your exploration", a reset button appears, and a note replaces the replay controls.
-- "Reset to agent’s view" returns to the recorded page. In Failed Attempts it returns to the replayed action.
+- Using a control on a recorded page pauses playback and starts an exploration. The frame becomes dashed, the badge reads "Your exploration", a reset button appears, and a note replaces the replay controls.
+- "Reset to agent’s view" discards the exploration. Evidence returns to the step’s final recorded page and highlights. Failed Attempts returns to the exact paused action. Neither changes the recording.
+- The article’s Download PDF, organization and tab controls can be used. Links on the other recorded pages are shown but do nothing.
 - Download PDF and choosing an organization both end in a notice, because the viewer is not connected to a real site.
 
 ### Enlarged page
 
 - Enlarge opens the page over the whole app and moves focus to "Back to step 12" (or the current step).
+- Keep the same selected step. Tab and Shift+Tab stay within the enlarged viewer. Show the keyboard focus outline on the scrollable page without clipping it.
 - Back or Escape closes it. Focus returns to Enlarge.
+
+## Chats
+
+- **New chat** (⌘N) opens an empty chat and focuses its composer. The finished chat stays in Recents, newest first. There is only one empty chat, and it keeps its draft.
+- A chat joins Recents when its first message is sent. It is named after that message. The recorded request is named "Save eight papers to Drive".
+- Opening another chat does not stop a run. Each chat keeps its scroll position, open tab, selected step and draft. Replay pauses when its chat is hidden.
+- Chats last until the app closes.
+
+## Search
+
+- **Search** (⌘K) opens a dialog over the dimmed app and focuses its input. It lists recent chats, then New chat.
+- Typing narrows the list to chats whose title or messages contain the text, ignoring case. The match is bold, with the message it came from. A response can be found once it is shown.
+- With no match it says No chats match “invoice”.
+- Up and Down move through the list and wrap. Hover moves the same highlight. Enter or a click opens the chat and focuses its composer.
+- Escape, ⌘K, the close button or a click outside closes it. Focus returns to where it was.
+- Shortcuts use Ctrl outside macOS. They do nothing while a page is enlarged.
 
 ## Copy and Reply
 
@@ -94,25 +139,28 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 
 ## Hover and focus
 
-- Hover fills icon buttons, sidebar items, disclosure triggers, rows, the Back button, the replay button and the preview footer with `surface.muted`. Text buttons darken their underline.
-- Send, Stop, tabs, timeline steps and citations do not change on hover.
+- Hover fills icon buttons, sidebar items, the Back button, the replay button and the preview footer with `surface.muted`. Disclosure triggers and trace rows only darken their text. Text buttons darken their underline.
+- An unselected timeline step darkens its title. Send, Stop, tabs and citations do not change on hover.
 - Copy, Reply and Stop show a tooltip on hover and on keyboard focus.
-- Every control shows the 2px outline on keyboard focus. The composer shows it around the whole field when its input has focus.
+- Every control shows the 2px outline on keyboard focus, except the composer and search inputs. Their text cursor shows the focus.
 - Nothing may cut off a focus outline, including the lists that hold activity rows and All Steps rows.
 
 ## Motion
 
 | Movement | Token | Duration | Curve | Reduced motion |
 |---|---|---|---|---|
-| Tooltip | `tooltip` | 120ms | `ease` | Instant |
+| Tooltip, search dialog | `tooltip` | 120ms | `ease` | Instant |
 | Greeting fades out | `greeting` | 160ms | `ease` | Instant |
 | Run card, thinking, working block and loaded page fade in | `fade-in` | 220ms | `ease-out` | None |
-| Disclosure opens or closes | `fold` | 300ms | `standard` | Instant |
+| Disclosure or trace row opens or closes. A link opens it at once | `fold` | 300ms | `standard` | Instant |
 | User message rises 12px and fades in | `message-rise` | 300ms | `standard` | None |
 | Live panel, composer width, preview size, new-chat space | `panel` | 420ms | `standard` | Instant |
 | Assistant message revealed left to right | `message-reveal` | 450ms | `linear` | None |
 | Page load bar | `load-bar` | 500ms | `ease-out` | Not shown |
-| Agent cursor travels | `cursor` | 550ms | `standard` | Jumps |
+| Agent cursor travels | `cursor` | 400ms | `standard` | Jumps |
+| Agent's word and ring appear | `tooltip` | 120ms | `ease` | Instant |
+| Tint crosses what the agent reads | `agent-read` | 600ms | `ease-out` | Instant |
+| Click ripple, and the control pressing in | `agent-click` | 450ms | `ease-out` | None |
 | Spinner, repeating | `spinner` | 900ms | `linear` | Still ring |
 | Skeleton pulse, repeating | `skeleton-pulse` | 1100ms | `ease-in-out` | Still |
 
@@ -138,16 +186,14 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 
 At every width the conversation scrolls and the composer stays in view.
 
-## Not yet decided
+## Prototype scope
 
-These have no design. Ask before filling them in.
+Attach shows each file’s name, type and size in the composer and above the sent message. The files are never opened, and the scripted run ignores them. A message still needs text. At 900px and below the sidebar stays hidden, so New chat and Search need their shortcuts. Keep the existing follow-up note. No narrow reference screens are available.
 
-- Pressed and disabled looks, and an empty-input look for Send.
-- What Send does and shows while the run is folding. For now it sends nothing and keeps the draft.
-- What Search, Attach and the other chats do.
+Defer the following until a later design review.
+
+- Pressed and disabled looks.
 - Tooltips for the other icon buttons.
-- Arrow-key movement between tabs, focus inside the enlarged page, and the focus outline on the scrolling recorded page.
-- Opening the sidebar at 900px and below. No screens exist for the narrow layouts.
 - Product errors, such as a failed send or a lost connection.
 - Answers to follow-up messages.
 - A dark theme.

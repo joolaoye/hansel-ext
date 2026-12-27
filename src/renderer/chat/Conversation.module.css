@@ -1,0 +1,76 @@
+.shell {
+  display: flex;
+  height: 100dvh;
+  min-height: 560px;
+  /* The live panel animates its width when the window is resized too. */
+  overflow-x: clip;
+}
+/* Its main column and live panel join the shell's layout. */
+.chat { display: contents; }
+.chat[hidden] { display: none; }
+.main {
+  --gutter: var(--space-32);
+  /* How far the trace and the run card sit inside the composer's edges. */
+  --inset: clamp(var(--space-4), 1.9%, var(--space-14));
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* The space under a new chat's composer gives way when the first message is sent. */
+.main::after { content: ''; flex: 0 1 0; transition: flex-grow var(--motion-transition-panel); }
+.main[data-new]::after { flex-grow: 1; }
+
+.header {
+  flex: 0 0 var(--size-header-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding-inline: var(--space-20);
+}
+.header h1 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font: var(--typography-title);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header .toggle { color: var(--color-semantic-text-secondary); }
+
+.conversation {
+  /* Holds the hidden announcements, which would otherwise make the whole app scroll. */
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: var(--space-20) var(--gutter) var(--space-28);
+}
+.conversation:focus-visible { outline-offset: calc(-1 * var(--border-width-focus)); }
+.column { max-width: var(--size-conversation-max-width); margin-inline: auto; padding-inline: var(--inset); }
+
+.footer { position: relative; flex: none; padding: 0 var(--gutter) var(--space-22); }
+.greeting {
+  position: absolute;
+  inset: auto var(--gutter) calc(100% + var(--space-28));
+  margin: 0;
+  font: var(--typography-greeting);
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--motion-transition-greeting), visibility var(--motion-transition-greeting);
+}
+.main[data-new] .greeting { opacity: 1; visibility: visible; }
+
+@media (max-width: 1200px) {
+  .main { --gutter: var(--space-16); }
+}
+@media (max-width: 900px) {
+  .shell { flex-direction: column; }
+  /* The sidebar stays hidden, so its toggle would do nothing. */
+  .header .toggle { display: none; }
+  .header { padding-inline: calc(var(--gutter) + var(--inset) + var(--space-10)); }
+}
