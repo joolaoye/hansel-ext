@@ -7,6 +7,7 @@
   background: var(--color-semantic-surface-default);
   border: var(--border-width-hairline) solid var(--color-semantic-border-divider);
   border-radius: var(--radius-run-card);
+  container-type: inline-size;
   animation: fadeIn var(--motion-transition-fade-in);
 }
 
@@ -204,6 +205,14 @@
   margin-top: var(--space-11);
 }
 
+/* Tighter, so the page keeps the width its widest controls need. */
+@container (width < 750px) {
+  .split { gap: var(--space-10); padding: var(--space-10); }
+}
+@container (702px <= width < 750px) {
+  .timeline { flex: 0 0 200px; }
+}
+
 /* Page viewer */
 .viewerColumn {
   flex: 5 1 480px;
@@ -371,86 +380,8 @@
   flex: 1 1 120px;
 }
 
-/* All Steps list */
-.allStepsList {
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-4) 0;
-}
-
-.allStepsItem {
-  border-top: var(--border-width-hairline) solid var(--color-semantic-border-row);
-}
-
-.allStepsItem:first-child {
-  border-top-color: transparent;
-}
-
-.allStepsRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  width: 100%;
-  min-height: var(--size-row-steps);
-  padding: var(--space-8) var(--space-18);
-  text-align: left;
-  color: var(--color-semantic-text-default);
-}
-
-.allStepsRow:hover {
-  background: var(--color-semantic-surface-muted);
-}
-
-.allStepsRow:focus-visible {
-  position: relative;
-  z-index: 1;
-  outline: var(--border-width-focus) solid var(--color-semantic-border-focus);
-  outline-offset: var(--space-2);
-  border-radius: var(--radius-control);
-}
-
-.allStepsNum {
-  flex: none;
-  width: var(--space-22);
-  color: var(--color-semantic-text-muted);
-  font: var(--typography-caption);
-}
-
-.allStepsCols {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-12);
-  align-items: baseline;
-}
-
-.allStepsTitle {
-  color: var(--color-semantic-text-default);
-  font: var(--typography-ui-strong);
-  min-width: 0;
-}
-
-.allStepsOutcome {
-  color: var(--color-semantic-text-secondary);
-  font: var(--typography-ui);
-  min-width: 0;
-}
-
-.allStepsFailed {
-  color: var(--color-semantic-text-error);
-  font: var(--typography-ui-strong);
-  margin-right: var(--space-6);
-}
-
-.allStepsChevron {
-  flex: none;
-  color: var(--color-semantic-text-muted);
-}
-
-.allStepsDetail {
-  padding: 0 var(--space-18) var(--space-14) calc(var(--space-18) + var(--space-22) + var(--space-12));
-}
+/* All Steps rows start under the first tab's label. */
+.allSteps { --row-inset: var(--space-18); }
 
 /* Enlarged overlay */
 .overlay {
@@ -516,11 +447,6 @@
 }
 
 @media (max-width: 560px) {
-  .allStepsCols {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
-  }
-
   .viewerHeader {
     gap: var(--space-6);
     padding: var(--space-5) var(--space-6) var(--space-5) var(--space-10);

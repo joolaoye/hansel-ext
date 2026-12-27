@@ -1,4 +1,4 @@
-import { _electron as electron, expect, test as base, type ElectronApplication, type Page } from '@playwright/test'
+import { _electron as electron, expect, test as base, type ElectronApplication, type Locator, type Page } from '@playwright/test'
 
 const conditions = ['reproduction', 'extension'] as const
 type Condition = typeof conditions[number]
@@ -122,7 +122,7 @@ for (const condition of conditions) {
     const { page } = await open(condition)
     await finish(page)
     await button(page, 'Citation 2').click()
-    const row = button(page, /13.*Download the PDF/)
+    const row = button(page, 'Download the PDF Failed 13')
     await expect(row).toBeFocused()
     await expect(row).toHaveAttribute('aria-expanded', 'true')
     await expect(viewer(page).getByText('Not captured')).toBeInViewport({ ratio: 1 })
@@ -240,6 +240,142 @@ test('narrow activity rows show their whole text', async ({ open }) => {
   expect(outcome!.y).toBeGreaterThanOrEqual(action!.y + action!.height)
   expect(action!.height).toBeLessThan(24)
   expect(outcome!.height).toBeLessThan(24)
+})
+
+for (const condition of conditions) test(condition + ': traces and cards stay inside the composer at every width', async ({ open }) => {
+  const { page } = await open(condition)
+  const widths = [1470, 1283, 1024, 901, 900, 700, 390]
+  const edges = async (item: Locator) => {
+    const box = (await item.boundingBox())!
+    return [box.x, box.x + box.width] as const
+  }
+  const composer = page.locator('footer > div').last()
+  const check = async (item: Locator, state: string) => {
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 800 })
+      await settle(page)
+      const [[left, right], [outerLeft, outerRight]] = [await edges(item), await edges(composer)]
+      const inset = left - outerLeft
+      expect(inset, state + ' ' + width).toBeGreaterThanOrEqual(4)
+      expect(inset, state + ' ' + width).toBeLessThanOrEqual(14.1)
+      expect(outerRight - right, state + ' ' + width).toBeCloseTo(inset, 0)
+    }
+  }
+  await send(page)
+  await page.clock.runFor(1600)
+  await button(page, 'Using browser').click()
+  await page.clock.runFor(5000)
+  await check(page.locator('[aria-live=polite]').last().locator('..'), 'live')
+  await page.clock.runFor(30_000)
+  await settle(page)
+  const closed = (await edges(summary(page)))[0]
+  await summary(page).click()
+  await settle(page)
+  expect((await edges(summary(page)))[0]).toBe(closed)
+  await check(page.getByRole('tablist').locator('..'), 'card')
+})
+
+test('All Steps rows lead with the action and keep the outcome in their details', async ({ open }) => {
+  const { page } = await open('reproduction')
+  await finish(page)
+  await summary(page).click()
+  await tab(page, 'All Steps').click()
+  await settle(page)
+  const rows = viewer(page).locator('[aria-expanded]')
+  await expect(rows.first()).toHaveAccessibleName('Open the reading list 1')
+  await expect(rows.filter({ hasText: 'Failed' })).toHaveCount(1)
+  await expect(viewer(page).getByText('Read eight titles')).toHaveCount(0)
+
+  // Neither the summary nor a row fills when the pointer is over it.
+  for (const item of [summary(page), rows.nth(3)]) {
+    const look = () => item.evaluate(element => [getComputedStyle(element).backgroundColor, getComputedStyle(element).color])
+    const [fill, color] = await look()
+    await item.hover()
+    expect((await look())[0]).toBe(fill)
+    expect((await look())[1]).not.toBe(color)
+  }
+  expect((await summary(page).boundingBox())!.width).toBeLessThan(300)
+
+  await page.keyboard.press('Tab')
+  await rows.first().focus()
+  await page.keyboard.press('Enter')
+  await expect(rows.first()).toHaveAttribute('aria-expanded', 'true')
+  await expect(viewer(page).getByText('Read eight titles')).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(button(page, 'View this page in Evidence')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(rows.nth(1)).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(rows.nth(1)).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Space')
+  await expect(rows.nth(1)).toHaveAttribute('aria-expanded', 'false')
+  await expect(rows.nth(1)).toBeFocused()
+})
+
+test('a long label wraps, and its arrow follows the last word', async ({ open }) => {
+  const { page } = await open('extension')
+  await finish(page)
+  await summary(page).click()
+  await tab(page, 'All Steps').click()
+  const rows = viewer(page).locator('[aria-expanded]')
+  await rows.evaluateAll(elements => {
+    for (const element of elements) element.querySelector('span > span')!.textContent =
+      'Save “Slow Water: Beaver Dams and Late-Summer Streamflow” from smallcatchments.example/14/3/slow-water-beaver-dams-and-late-summer-streamflow-supplement'
+  })
+  for (const width of [1470, 1024, 700, 390, 340]) {
+    await page.setViewportSize({ width, height: 800 })
+    await settle(page)
+    for (const row of [rows.nth(4), rows.nth(12)]) {
+      const fit = await row.evaluate(element => {
+        const box = element.getBoundingClientRect()
+        const words = document.createRange()
+        const status = element.querySelector('strong')
+        words.selectNodeContents(status ?? element.querySelector('span > span')!)
+        const last = [...words.getClientRects()].at(-1)!
+        const arrow = element.querySelector('svg')!.getBoundingClientRect()
+        const number = element.lastElementChild!.getBoundingClientRect()
+        return {
+          besideArrow: arrow.left - last.right, sameLine: arrow.top >= last.top - 1 && arrow.bottom <= last.bottom + 1,
+          inside: arrow.right <= number.left && number.right <= box.right, overflow: element.scrollWidth - element.clientWidth
+        }
+      })
+      expect(fit, String(width)).toMatchObject({ sameLine: true, inside: true, overflow: 0 })
+      expect(fit.besideArrow).toBeGreaterThan(0)
+      expect(fit.besideArrow).toBeLessThan(12)
+    }
+  }
+})
+
+test('traces unfold smoothly, or at once with reduced motion', async ({ open }) => {
+  const { page } = await open('extension')
+  await finish(page)
+  await settle(page)
+  const moving = () => page.evaluate(() => document.getAnimations().filter(animation =>
+    (animation.effect as KeyframeEffect).getKeyframes().some(frame => 'gridTemplateRows' in frame)).length)
+  await summary(page).click()
+  expect(await moving()).toBe(1)
+  await settle(page)
+  await tab(page, 'All Steps').click()
+  const row = button(page, 'Check the Drive folder 9')
+  await row.click()
+  expect(await moving()).toBe(1)
+  await settle(page)
+  await row.click()
+  expect(await moving()).toBe(1)
+  await settle(page)
+  // A link needs the row's full height at once, and it stays open when its tab comes back.
+  await button(page, 'Citation 2').click()
+  expect(await moving()).toBe(0)
+  await tab(page, 'Evidence').click()
+  await tab(page, 'All Steps').click()
+  expect(await moving()).toBe(0)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await row.click()
+  expect(await moving()).toBe(0)
+  await expect(viewer(page).getByText('Found seven PDFs')).toBeInViewport({ ratio: 1 })
+  await summary(page).click()
+  expect(await moving()).toBe(0)
 })
 
 test('closing the live panel lets the run continue', async ({ open }) => {

@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
 import { type KeyboardEvent, useCallback, useEffect, useId, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import type { RunCardProps } from '../contracts'
@@ -7,6 +7,7 @@ import { sentence } from '../foundation/text'
 import { counts, type ActionFrame, type Evidence, type RunRecord, type StepRecord } from '../../shared/run'
 import { replayFrame } from '../../shared/replay'
 import type { Tab } from '../../shared/study'
+import { TraceList, TraceRow } from '../chat/TraceRow'
 import { Icon } from '../foundation/Icon'
 import pauseIcon from '../foundation/assets/pause.svg'
 import playIcon from '../foundation/assets/play.svg'
@@ -479,58 +480,41 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
           )}
 
           {state.tab === 'All Steps' && (
-            <div className={styles.allStepsList}>
-              {run.steps.map(step => {
-                const isExpanded = state.expandedSteps.has(step.id)
-                const detailId = `${idPrefix}-detail-${step.id}`
-                const prevCaptured = step.kind === 'failed' ? previousCapturedStepId(run, step.id) : null
-                const isEvidenceStep = step.kind === 'captured' && evidenceByStep.has(step.id)
-
-                return (
-                  <div key={step.id} className={styles.allStepsItem}>
-                    <button
-                      ref={el => {
+            <div className={styles.allSteps}>
+              <TraceList>
+                {run.steps.map(step => {
+                  const prevCaptured = step.kind === 'failed' ? previousCapturedStepId(run, step.id) : null
+                  const isEvidenceStep = step.kind === 'captured' && evidenceByStep.has(step.id)
+                  return (
+                    <TraceRow
+                      key={step.id}
+                      label={step.title}
+                      failed={step.kind === 'failed'}
+                      number={step.id}
+                      open={state.expandedSteps.has(step.id)}
+                      instant={state.followed?.stepId === step.id}
+                      buttonRef={el => {
                         if (el) rowRefs.current.set(step.id, el)
                         else rowRefs.current.delete(step.id)
                       }}
-                      type="button"
-                      className={styles.allStepsRow}
-                      aria-expanded={isExpanded}
-                      aria-controls={detailId}
-                      onClick={() => dispatch({ type: 'toggle-row', stepId: step.id })}
+                      onToggle={() => dispatch({ type: 'toggle-row', stepId: step.id })}
                     >
-                      <span className={styles.allStepsNum}>{step.id}</span>
-                      <span className={styles.allStepsCols}>
-                        <span className={styles.allStepsTitle}>{step.title}</span>
-                        <span className={styles.allStepsOutcome}>
-                          {step.kind === 'failed' && <strong className={styles.allStepsFailed}>Failed</strong>}
-                          {step.outcome}
-                        </span>
-                      </span>
-                      <span className={styles.allStepsChevron}>
-                        <Icon icon={isExpanded ? ChevronDown : ChevronRight} size={12} />
-                      </span>
-                    </button>
-
-                    {isExpanded && (
-                      <div id={detailId} className={styles.allStepsDetail}>
-                        <DetailPanel rows={buildDetailRows(step)}>
-                          {step.kind === 'failed' && prevCaptured !== null && (
-                            <TextButton onClick={() => handleFollow('Evidence', prevCaptured)}>
-                              View the page before it, step {prevCaptured}
-                            </TextButton>
-                          )}
-                          {isEvidenceStep && (
-                            <TextButton onClick={() => handleFollow('Evidence', step.id)}>
-                              View this page in Evidence
-                            </TextButton>
-                          )}
-                        </DetailPanel>
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
+                      <DetailPanel rows={buildDetailRows(step)}>
+                        {step.kind === 'failed' && prevCaptured !== null && (
+                          <TextButton onClick={() => handleFollow('Evidence', prevCaptured)}>
+                            View the page before it, step {prevCaptured}
+                          </TextButton>
+                        )}
+                        {isEvidenceStep && (
+                          <TextButton onClick={() => handleFollow('Evidence', step.id)}>
+                            View this page in Evidence
+                          </TextButton>
+                        )}
+                      </DetailPanel>
+                    </TraceRow>
+                  )
+                })}
+              </TraceList>
             </div>
           )}
         </div>

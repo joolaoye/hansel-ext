@@ -1,0 +1,34 @@
+/* Nothing here clips, so each row keeps its whole focus outline. */
+.list {
+  container-type: inline-size;
+  font: var(--typography-ui);
+}
+.item + .item { border-top: var(--border-width-hairline) solid var(--color-semantic-border-row); }
+/* The whole row can be clicked, but only its words respond. */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  min-height: var(--size-control-lg);
+  padding: var(--space-7) var(--row-inset, var(--space-12));
+  border-radius: var(--radius-control);
+  color: var(--color-semantic-text-secondary);
+  text-align: left;
+}
+.row:hover, .row[aria-expanded='true'], .row[data-active] { color: var(--color-semantic-text-default); }
+.row:focus-visible { z-index: 1; }
+.text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.row[data-active] .label { font: var(--typography-ui-strong); }
+.status { margin-left: var(--space-4); color: var(--color-semantic-text-muted); }
+.status strong { color: var(--color-semantic-text-error); font: var(--typography-ui-strong); }
+.arrow { color: var(--color-semantic-text-muted); }
+.arrow svg { display: inline-block; margin-left: var(--space-2); vertical-align: -1px; }
+.row:hover .arrow { color: inherit; }
+.number { flex: none; color: var(--color-semantic-text-muted); font: var(--typography-caption); }
+.details { padding: 0 var(--row-inset, var(--space-12)) var(--space-12); }
+/* Too narrow for the longest row, so every status moves below its action. */
+@container (width < 320px) {
+  .status { display: block; margin-left: 0; }
+}

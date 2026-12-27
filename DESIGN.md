@@ -226,7 +226,7 @@ spacing:
     header-height: 52px
     address-bar-height: 46px
     viewer-footer-min-height: 52px
-    conversation-max-width: 840px
+    conversation-max-width: 888px
     composer-max-width-new: 680px
     composer-row-min-height: 54px
     preview-small-width: 280px
@@ -404,21 +404,24 @@ components:
     rounded: "{rounded.panel}"
     height: "{spacing.size.control-lg}"
   disclosure-trigger-hover:
-    backgroundColor: "{colors.surface.muted}"
+    textColor: "{colors.text.default}"
   disclosure-failed-count:
     textColor: "{colors.text.error}"
     typography: "{typography.title}"
   activity-trace:
-    rounded: "{rounded.card}"
-  activity-row:
+    rounded: "{rounded.run-card}"
+  trace-row:
     textColor: "{colors.text.secondary}"
     typography: "{typography.ui}"
     height: "{spacing.size.control-lg}"
-  activity-row-active:
+  trace-row-active:
     textColor: "{colors.text.default}"
     typography: "{typography.ui-strong}"
-  activity-row-hover:
-    backgroundColor: "{colors.surface.muted}"
+  trace-row-hover:
+    textColor: "{colors.text.default}"
+  trace-row-number:
+    textColor: "{colors.text.muted}"
+    typography: "{typography.caption}"
   detail-panel:
     backgroundColor: "{colors.surface.muted}"
     textColor: "{colors.text.default}"
@@ -533,15 +536,6 @@ components:
   replay-tick-unplayed:
     backgroundColor: "{colors.status.track}"
     rounded: "{rounded.tick}"
-  all-steps-row:
-    textColor: "{colors.text.default}"
-    typography: "{typography.ui-strong}"
-    height: "{spacing.size.row-steps}"
-  all-steps-row-hover:
-    backgroundColor: "{colors.surface.muted}"
-  all-steps-outcome:
-    textColor: "{colors.text.secondary}"
-    typography: "{typography.ui}"
   in-page-notice:
     backgroundColor: "{colors.surface.muted}"
     textColor: "{colors.text.default}"
@@ -614,9 +608,10 @@ The app fills the window, with a minimum height of 560px. From left to right it 
 - The sidebar is 21% of the window, between 240px and 300px.
 - The chat header and the live panel header are both 52px tall, so they line up.
 - The conversation scrolls between the chat header and the composer, which both stay in place.
-- The conversation is centered, up to 840px wide. The composer matches it in a chat and is up to 680px wide on a new chat.
+- The composer is centered, up to 888px wide in a chat and 680px on a new chat.
+- Traces, the preview and the run card sit inside the composer: 14px from each edge, less in narrow windows. Text sits 10px further in, up to 840px wide.
 - User messages align right, up to 78% of the conversation width. Everything else aligns left.
-- Disclosure triggers extend 10px past the text column on both sides, so their labels line up with the prose. The open run card is as wide as its trigger.
+- A disclosure trigger is as wide as its label, which lines up with the prose. Opening it moves content down, never sideways.
 - An answer starts 38px below the message, and the next message 56px below the last answer.
 - The run card grows to fit its tab. The response and its actions follow 18px below it, and nothing overlaps.
 - The run card shows the timeline (`flex: 1 1 190px`) beside the page viewer (`flex: 5 1 480px`). They stack when the card is too narrow for both.
@@ -638,8 +633,8 @@ The interface is flat. Borders and pale fills separate regions.
 Corners use one scale: 4, 8, 12, 16 and 20px, plus fully round. Components use a role that points to a step.
 
 - **8px**: icon buttons, Back button, replay button, live tab, viewer badge, citation, tooltip.
-- **12px**: sidebar items, disclosure triggers, detail panels, activity trace, preview card, timeline step, page viewer, live address field.
-- **16px**: user message and run card.
+- **12px**: sidebar items, disclosure triggers, detail panels, preview card, timeline step, page viewer, live address field.
+- **16px**: user message, activity trace and run card.
 - **20px**: composer and search dialog.
 - **Fully round**: Attach, Send, Stop, Remove reference, reply reference, step markers and replay ticks.
 - **4px**: skeleton bars.
@@ -678,7 +673,7 @@ The front matter covers fill, text color, type, corner and size. It cannot expre
 - **Composer.** One rounded field with Attach on the left and a round blue action on the right. Send becomes Stop while the agent works. A reply reference sits inside the field, above the input.
 - **Messages.** The user has a pale blue bubble. The assistant has no container.
 - **Activity.** While the agent works, a disclosure labelled "Using browser" sits above a small live preview. After the run it reads "Visited 12 pages, 1 failed attempt".
-- **Run card.** Tabs for Evidence, Failed Attempts and All Steps. The first two pair a timeline with a page viewer. The third is a list of rows that open.
+- **Run card.** Tabs for Evidence, Failed Attempts and All Steps. The first two pair a timeline with a page viewer. The third is a list of actions that open to show their results.
 - **Replay controls.** The button is always at least 130px wide, so Previous, Next, the ticks and the status text never move when its label changes.
 - **Citations.** Numbered pale blue squares after a claim. Each opens the step that supports it.
 

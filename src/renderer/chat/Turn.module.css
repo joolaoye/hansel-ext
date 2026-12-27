@@ -1,7 +1,7 @@
-/* Disclosure triggers and the run card fill the column. Everything else sits 10px inside it. */
-.turn > *, .browsing > * { margin-inline: var(--space-10); }
+/* Triggers, traces and cards fill the column. Everything else sits 10px inside it. */
+.turn > * { margin-inline: var(--space-10); }
 .turn + .turn { margin-top: var(--space-56); }
-.turn > .browsing, .turn > .summary, .turn > .run, .browsing > :first-child { margin-inline: 0; }
+.turn > .browsing, .turn > .summary, .turn > .run { margin-inline: 0; }
 .turn p { margin-block: 0; }
 
 .turn .prompt {

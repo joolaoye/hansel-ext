@@ -8,7 +8,8 @@ The number after each component name is its Figma node ID. Color tokens are writ
 
 | Rule | Value |
 |---|---|
-| Hover | `surface.muted` fill. Applies to icon buttons, sidebar items, disclosure triggers, rows, the Back button, the replay button and the preview card footer |
+| Hover | `surface.muted` fill. Applies to icon buttons, sidebar items, the Back button, the replay button and the preview card footer |
+| Text hover | Text and arrow turn `text.default`, with no fill. Applies to disclosure triggers and trace rows |
 | Focus | 2px `border.focus` outline, 2px outside the control. Its corner radius is the control's radius plus 4px. The composer and search inputs have none |
 | No hover change | Send, Stop, citation, tab, timeline step |
 | Disclosure arrow | Points right when closed and down when open, everywhere |
@@ -50,7 +51,7 @@ At least 22 by 22px, `surface.selected` fill, `text.link` number in `citation`, 
 
 ### Disclosure trigger `5:162`
 
-At least 38px tall, padding 0/10px, 8px gaps, `radius.panel`. Label in `body`, `text.muted`. The arrow is 12px and follows the label.
+At least 38px tall and as wide as its content, padding 0/10px, 8px gaps, `radius.panel`. Label in `body`, `text.muted`. The arrow is 12px and follows the label.
 
 | Label | Extras |
 |---|---|
@@ -148,20 +149,25 @@ The panel has a `surface.muted` fill, `radius.panel`, padding 11/14px and 5px be
 
 In All Steps the panel can end with a text button.
 
-### Activity row `8:346`
+### Trace row `8:346`
 
-At least 38px tall, padding 7/12px, text in `ui`. It has an action, a detail in `text.muted`, and an arrow.
+The activity trace and All Steps share this row. It is not in Figma yet, where activity rows and All Steps rows still have their earlier layouts.
 
-- **Settled:** the action is regular weight, `text.secondary`.
+At least 38px tall, padding 7/12px, or 7/18px in All Steps, with text in `ui`. The action comes first and the arrow follows the last word, even when a long action wraps. The whole row can be clicked.
+
+- **Settled:** the action is `text.secondary`. It turns `text.default` while the row is open.
 - **Active:** the action is `ui-strong`, `text.default`.
-- **Failed:** "Failed" in `ui-strong` before the detail.
-- **Layout:** one line, or two equal halves once the row is wider than 480px. Below 320px the detail moves under the action, so nothing is cut off. That layout is not in Figma yet.
+- **Failed:** "Failed" in `ui-strong`, `text.error`, after the action.
+- **Detail:** `text.muted`, after the action. Only the activity trace has it, for progress such as "1 of 8 saved". Below 320px it moves under the action.
+- **Step number:** `caption`, `text.muted`, at the right edge. Only All Steps has it, because links and Evidence refer to steps by number.
 
-Variants: settled or active, stacked, one line or two halves, closed or open. States: default, hover, focus.
+A row never needs an outcome. In All Steps the open details show it as Result, or show the recorded response for a failure.
+
+Variants: settled, active or failed, closed or open. States: default, hover, focus.
 
 ### Activity trace `8:502`
 
-1px `border.divider` outline, `radius.card`. Activity rows are separated by 1px `border.row` lines. An open row shows its detail panel below, inset 12px from the sides and bottom. Examples: current, failed and stopped turns.
+1px `border.divider` outline, `radius.run-card`, as wide as the run card. Rows are separated by 1px `border.row` lines. An open row shows its detail panel below, inset 12px from the sides and bottom. Examples: current, failed and stopped turns.
 
 ### Preview card `8:560`
 
@@ -192,9 +198,9 @@ White fill, 1px `border.divider` outline, `radius.run-card`. It grows to fit its
 
 | Tab | Content |
 |---|---|
-| Evidence | Timeline and page viewer, 14px padding and gap |
+| Evidence | Timeline and page viewer, 14px padding and gap, or 10px when the card is under 750px wide |
 | Failed Attempts | The same layout, with failed steps |
-| All Steps | A list of rows separated by `border.row` lines |
+| All Steps | Trace rows separated by `border.row` lines |
 
 The Failed Attempts tab can be removed for the reproduction version.
 
@@ -241,12 +247,6 @@ At least 52px tall, padding 4/14/4/8px, 6px gap: replay button, Previous, Next, 
 | Playing | Pause | Filled up to the current action | The current action |
 | Paused | Resume | Filled up to the current action | The current action |
 | Finished | Replay actions | All filled | The last action |
-
-### All Steps row `10:480`
-
-At least 40px tall, padding 8/18px, 12px gap: a 22px number in `caption`, `text.muted`, the title in `ui-strong`, the outcome in `ui`, `text.secondary`, and an arrow. Title and outcome share the width equally. A failed row adds "Failed" before the outcome. An open row shows its detail panel below, lined up with the title.
-
-Variants: normal or failed, closed or open. States: default, hover, focus.
 
 ### Enlarged page `10:855`
 
@@ -306,7 +306,7 @@ These stay as custom drawings in `foundation/assets/`, because they are part of 
 [Figma frame 10:1168](https://www.figma.com/design/9JyD5Kcff7ySrjIiahuAXV?node-id=10-1168) shows how the parts fit together at 1440 x 1080.
 
 - The sidebar is fixed. The main column stacks the chat header, the conversation and the composer.
-- Only the conversation scrolls. Its padding is 20/22/28/22px, and its content is centered.
-- The text column is 840px wide. Disclosure triggers and the run card are 860px wide, so they extend 10px past it on each side.
+- Only the conversation scrolls. Its padding is 20/32/28/32px, and its content is centered.
+- The composer is 888px wide, the run card 860px and the text column 840px, all centered. The frame in Figma still has an 840px composer.
 - Space above each block: next message 56px, acknowledgment 38px, run summary 10px, run card 8px, response 18px, response actions 6px.
-- The composer area has 32px side padding and 22px below. Below 1200px, both side paddings are 8px smaller.
+- The composer area has 32px side padding and 22px below. At 1200px and below, both side paddings are 16px.

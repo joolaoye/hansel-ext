@@ -100,7 +100,7 @@ export const reduceViewer: ReduceViewer = (run, state, action) => {
       const expanded = new Set(state.expandedSteps)
       if (expanded.has(action.stepId)) expanded.delete(action.stepId)
       else expanded.add(action.stepId)
-      return { ...state, expandedSteps: expanded }
+      return { ...state, expandedSteps: expanded, followed: null }
     }
 
     case 'play': {

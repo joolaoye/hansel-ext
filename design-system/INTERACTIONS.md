@@ -59,7 +59,7 @@ The input is never disabled. The composer stays in place while the conversation 
 | View in All Steps | Opens All Steps with that step expanded and focused |
 | View this page in Evidence | Opens Evidence at that step |
 | View the page before it | Opens Evidence at the last page captured before the failure |
-| Select an All Steps row | Opens or closes it. Several can be open |
+| Select an All Steps row | Opens or closes its details, where the result is. Several can be open |
 
 The card changes height with its tab. Content below moves with it and never overlaps.
 
@@ -137,7 +137,7 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 
 ## Hover and focus
 
-- Hover fills icon buttons, sidebar items, disclosure triggers, rows, the Back button, the replay button and the preview footer with `surface.muted`. Text buttons darken their underline.
+- Hover fills icon buttons, sidebar items, the Back button, the replay button and the preview footer with `surface.muted`. Disclosure triggers and trace rows only darken their text. Text buttons darken their underline.
 - Send, Stop, tabs, timeline steps and citations do not change on hover.
 - Copy, Reply and Stop show a tooltip on hover and on keyboard focus.
 - Every control shows the 2px outline on keyboard focus, except the composer and search inputs. Their text cursor shows the focus.
@@ -150,7 +150,7 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 | Tooltip, search dialog | `tooltip` | 120ms | `ease` | Instant |
 | Greeting fades out | `greeting` | 160ms | `ease` | Instant |
 | Run card, thinking, working block and loaded page fade in | `fade-in` | 220ms | `ease-out` | None |
-| Disclosure opens or closes | `fold` | 300ms | `standard` | Instant |
+| Disclosure or trace row opens or closes. A link opens it at once | `fold` | 300ms | `standard` | Instant |
 | User message rises 12px and fades in | `message-rise` | 300ms | `standard` | None |
 | Live panel, composer width, preview size, new-chat space | `panel` | 420ms | `standard` | Instant |
 | Assistant message revealed left to right | `message-reveal` | 450ms | `linear` | None |
