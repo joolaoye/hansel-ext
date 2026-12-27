@@ -89,7 +89,7 @@ export function Search({ chats, onOpen, onNewChat, onClose }: {
             aria-expanded={options.length > 0} aria-controls={id} aria-autocomplete="list"
             aria-activedescendant={options[active] && id + options[active].key}
             onChange={event => { setText(event.target.value); setActive(0) }} />
-          <IconButton label="Close search" icon={<Icon icon={X} size={12} />} onClick={close} />
+          <IconButton label="Close search" icon={<Icon icon={X} />} onClick={close} />
         </div>
         <div className={styles.results}>
           {options.length === 0 && <p role="status">No chats match “{query}”</p>}

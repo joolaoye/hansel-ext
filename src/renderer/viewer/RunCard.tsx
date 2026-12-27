@@ -260,7 +260,7 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
               <IconButton
                 ref={enlargeButtonRef}
                 label="Enlarge page"
-                icon={<Icon icon={Maximize2} size={15} />}
+                icon={<Icon icon={Maximize2} size={18} />}
                 size={36}
                 onClick={() => dispatch({ type: 'enlarge' })}
               />
@@ -301,13 +301,13 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
               <div className={styles.replayNav}>
                 <IconButton
                   label="Previous action"
-                  icon={<Icon icon={ChevronLeft} size={12} />}
+                  icon={<Icon icon={ChevronLeft} />}
                   size={32}
                   onClick={() => dispatch({ type: 'previous' })}
                 />
                 <IconButton
                   label="Next action"
-                  icon={<Icon icon={ChevronRight} size={12} />}
+                  icon={<Icon icon={ChevronRight} />}
                   size={32}
                   onClick={() => dispatch({ type: 'next' })}
                 />

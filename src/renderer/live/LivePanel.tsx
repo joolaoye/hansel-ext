@@ -27,7 +27,7 @@ export function LivePanel({ view, PageView, onHide }: {
           <div className={styles.header}>
             <div className={styles.tab}><Icon icon={Globe} size={14} /><span>{shown.tabName}</span></div>
             <span className={styles.step}>Step {shown.stepId}</span>
-            <IconButton label="Hide panel" icon={<Icon icon={X} size={12} />} onClick={onHide} />
+            <IconButton label="Hide panel" icon={<Icon icon={X} />} onClick={onHide} />
           </div>
           <div className={styles.addressBar}>
             <span className={styles.controls}>

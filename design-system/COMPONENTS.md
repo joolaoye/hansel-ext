@@ -102,7 +102,7 @@ States: default, hover, current (`surface.current` fill), focus.
 Approved as a mockup. It is not in Figma yet, and neither are its tokens: `surface.scrim`, `radius.dialog`, `size.search-width` and `shadow.dialog`.
 
 - 600px wide, 112px from the top, `surface.default` fill, over `surface.scrim`. In small windows it keeps 16px at the sides.
-- The input row is 60px tall, with `body` text and Close (12px icon). A 1px `border.divider` separates it from the list.
+- The input row is 60px tall, with `body` text and Close (16px icon). A 1px `border.divider` separates it from the list.
 - Group labels are `caption`, `text.muted`. Rows are at least 44px tall, with a 16px icon, the title in `ui` and an optional excerpt in `caption`, `text.muted`. The match is semibold.
 - The active row has a `surface.muted` fill and shows ↵. New chat shows its shortcut.
 - The footer lists the keys in `caption`, `text.muted`.
@@ -279,14 +279,15 @@ Use [Lucide](https://lucide.dev/icons) for every interface icon, from the `lucid
 | message-circle | 16 | 1.4 | Search results. Not in Figma yet |
 | square-pen (compose), search | 16 | 1.4 | New chat, Search |
 | panel-left (sidebar) | 18 | 1.4 | Toggle sidebar |
-| copy, check, reply | 16 | 1.4 | Response actions |
+| copy, check, reply | 16 | 1.4 | Response actions, in `text.muted` |
 | plus | 16 | 1.6 | Attach |
 | arrow-up | 16 | 1.7 | Send |
-| maximize-2 (expand) | 15 | 1.5 | Enlarge |
+| maximize-2 (expand) | 18 | 1.4 | Enlarge |
 | globe, arrow-left, reply (reply-small) | 14 | 1.5 | Browser tab, Back button, reply reference |
-| chevron-right, chevron-down | 12 | 1.5 | Closed and open disclosures. Right is also Next |
-| chevron-left | 12 | 1.5 | Previous |
-| x (close) | 12 | 1.5 | Remove reference, Hide panel, Close search |
+| chevron-right, chevron-down | 12 | 1.5 | Closed and open disclosures |
+| chevron-left, chevron-right | 16 | 1.4 | Previous, Next |
+| x (close) | 16 | 1.4 | Hide panel, Close search |
+| x (close) | 12 | 1.5 | Remove reference |
 | square (stop) | 12 | 1.5, filled | Stop |
 | chevron-left, chevron-right, rotate-cw (browser-controls) | 16, 16, 14 | 1.5 | Decorative browser buttons. `text.muted`, with forward in `misc.icon-inactive` |
 
