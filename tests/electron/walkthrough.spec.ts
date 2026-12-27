@@ -252,8 +252,58 @@ test('Copy works, and no other permission is granted', async ({ open }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText().then(() => 'read', () => 'denied'))).toBe('denied')
 })
 
-test('narrow windows keep everything reachable', async ({ open }, info) => {
+test('Reply quotes the response, and a follow-up only gets a note', async ({ open }) => {
   const { page } = await open('extension')
+  await finish(page)
+  await button(page, 'Reply').click()
+  await expect(page.getByRole('textbox')).toBeFocused()
+  await expect(button(page, 'Remove reference')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(button(page, 'Remove reference')).toHaveCount(0)
+  await button(page, 'Reply').click()
+  await send(page, 'Why?')
+  await expect(page.getByText(/^Replying to “I saved seven papers/)).toBeVisible()
+  await expect(page.getByText('Follow-up messages are not answered in this prototype.')).toBeVisible()
+  await expect(summary(page)).toHaveCount(1)
+})
+
+test('keyboard focus is always outlined and never clipped', async ({ open }) => {
+  const { page } = await open('extension')
+  await finish(page)
+  await summary(page).click()
+  await settle(page)
+  for (const name of ['Evidence', 'Failed Attempts', 'All Steps']) {
+    await tab(page, name).click()
+    await page.getByRole('textbox').focus()
+    const seen = new Set<string>()
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press('Shift+Tab')
+      const focus = await page.evaluate(() => {
+        const focused = document.activeElement!
+        // The whole composer is outlined, not its input.
+        const element = focused.matches('input') ? focused.parentElement!.parentElement! : focused
+        const box = element.getBoundingClientRect()
+        const style = getComputedStyle(element)
+        const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
+        let clipped = false
+        // The conversation itself scrolls, so an outline may meet its edge there.
+        for (let parent = element.parentElement; parent && !parent.matches('section[aria-label=Conversation]'); parent = parent.parentElement) {
+          if (getComputedStyle(parent).overflowX === 'visible') continue
+          const edge = parent.getBoundingClientRect()
+          if (box.left - reach < edge.left - 0.5 || box.right + reach > edge.right + 0.5) clipped = true
+        }
+        return { name: focused.tagName + ' ' + (focused.getAttribute('aria-label') ?? focused.textContent), outline: style.outlineStyle + ' ' + style.outlineWidth, clipped }
+      })
+      if (focus.name.startsWith('BODY') || focus.name.startsWith('HTML')) break
+      seen.add(focus.name)
+      expect(focus, name).toMatchObject({ outline: 'solid 2px', clipped: false })
+    }
+    expect(seen.size, name).toBeGreaterThan(10)
+  }
+})
+
+for (const condition of conditions) test(condition + ': narrow windows keep everything reachable', async ({ open }, info) => {
+  const { page } = await open(condition)
   const composer = page.getByRole('textbox')
   const check = async (state: string) => {
     for (const width of [901, 900, 700, 390]) {
@@ -274,7 +324,7 @@ test('narrow windows keep everything reachable', async ({ open }, info) => {
   await expect(button(page, 'Stop')).toBeVisible()
   await page.clock.runFor(30_000)
   await summary(page).click()
-  for (const name of ['Evidence', 'Failed Attempts', 'All Steps']) {
+  for (const name of await page.evaluate(() => window.hansel.tabs)) {
     await tab(page, name).click()
     await check(name)
   }
