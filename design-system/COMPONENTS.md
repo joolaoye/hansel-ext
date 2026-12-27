@@ -1,0 +1,290 @@
+# Components
+
+This describes the components in the [Figma design system](https://www.figma.com/design/9JyD5Kcff7ySrjIiahuAXV), which is the visual source of truth. Values come from [tokens.json](tokens.json). Behavior is in [INTERACTIONS.md](INTERACTIONS.md).
+
+The number after each component name is its Figma node ID. Color tokens are written without `color.semantic`. Padding is listed as top, right, bottom, left, or as vertical/horizontal. States that are not listed have no design.
+
+## Shared rules
+
+| Rule | Value |
+|---|---|
+| Hover | `surface.muted` fill. Applies to icon buttons, sidebar items, disclosure triggers, rows, the Back button, the replay button and the preview card footer |
+| Focus | 2px `border.focus` outline, 2px outside the control. Its corner radius is the control's radius plus 4px |
+| No hover change | Send, Stop, citation, tab, timeline step |
+| Disclosure arrow | Points right when closed and down when open, everywhere |
+| Failure | The word "Failed" or "failed attempt" in `text.error`, weight 500 |
+| Long text | Sidebar labels, addresses, tab names, the quoted reply and composer text stay on one line and end with an ellipsis |
+
+## Controls
+
+### Icon button `5:43`
+
+| Size | Corner | Used for |
+|---|---|---|
+| 32px | `radius.control` | Copy, Reply, Previous, Next, Hide panel |
+| 32px round | `radius.full` | Remove reference |
+| 36px | `radius.control` | Toggle sidebar, Enlarge |
+| 38px | `radius.full` | Attach |
+
+States: default, hover, focus. The icon is centered and can be swapped.
+
+### Tooltip `5:44`
+
+`surface.inverse` fill, `text.on-fill` text in `micro`, padding 3/8px, `radius.tooltip`. It sits 5px from its button: below Copy and Reply, above Stop.
+
+### Composer action `5:73`
+
+38px circle, `action.primary` fill, white icon. Variants: Send (arrow up, 16px) and Stop (square, 12px). States: default, focus. Stop shows its tooltip on hover and focus.
+
+### Text button `5:82`
+
+`text.link` in `caption-strong`, with a 1px underline. The underline is `link.underline` at rest and `link.underline-hover` on hover. States: default, hover, focus.
+
+### Back button `5:97`
+
+At least 40px tall, padding 0/14px, 8px gap, 1px `border.frame` outline, `radius.control`. Left arrow (14px) and a label in `ui-strong`, such as "Back to step 12". States: default, hover, focus.
+
+### Citation `5:104`
+
+At least 22 by 22px, `surface.selected` fill, `text.link` number in `citation`, `radius.badge`. States: default, focus.
+
+### Disclosure trigger `5:162`
+
+At least 38px tall, padding 0/10px, 8px gaps, `radius.panel`. Label in `body`, `text.muted`. The arrow is 12px and follows the label.
+
+| Label | Extras |
+|---|---|
+| "Using browser" | Spinner before the label |
+| "Used browser" | None |
+| "Visited 12 pages," | "1 failed attempt" in `title`, `text.error` |
+
+Variants: closed, open. States: default, hover, focus.
+
+### Tab `5:178`
+
+Label in `ui-strong` with a `micro` count, 6px apart. Unselected labels are `text.muted`. The selected label is `text.default` with a 1.5px `border.tab-active` underline. Counts are always `text.muted`. States: default, focus.
+
+### Sidebar item `5:206`
+
+At least 36px tall, padding 0/10px, 10px gap, `radius.sidebar-item`, label in `ui`.
+
+| Kind | Content | Default text |
+|---|---|---|
+| Action | 16px icon and label (New chat, Search) | `text.default` |
+| Chat | Label only | `text.secondary`, or `text.default` when current |
+
+States: default, hover, current (`surface.current` fill), focus.
+
+### Step marker `5:216`
+
+24px circle with a 1.5px outline and a number in `micro-strong`. Captured is `status.captured` and failed is `status.failed`. Unselected markers have a white fill with a colored number. Selected markers are filled, with a white number.
+
+### Replay tick `5:220`
+
+18 by 4px, fully round. Played is `status.progress` and not played is `status.track`.
+
+### Viewer badge `5:226`
+
+`caption-strong`, `radius.badge`. "Agent’s view" and "Recorded result" are plain `text.default` with no fill. "Your exploration" has a `surface.inverse` fill, `text.on-fill` text and padding 3/9px.
+
+## App shell
+
+### Sidebar `8:43`
+
+240px wide and full height, `surface.subtle` fill, 1px `border.divider` on the right, padding 14/12px, 2px between items. It holds New chat, Search, the label "Recents" (`caption`, `text.muted`, padding 22/10/6/10px) and the chats. On a new chat, New chat is current. In a chat, that chat is current.
+
+### Chat header `8:45`
+
+52px tall, padding 0/16px, 8px gap. Toggle sidebar and the chat title in `title`. The title is "New chat" until a request is sent.
+
+## Conversation
+
+| Component | Look | Variants and options |
+|---|---|---|
+| Greeting `7:3` | `greeting`, centered, 28px above the composer | Text |
+| User message `7:7` | `surface.selected` fill, `text.on-user-message` in `body`, padding 11/18px, `radius.message` | Optional quote above the text: `caption-quote`, `text.quote`, 5px gap |
+| Assistant message `7:21` | No container, `assistant-message` | Plain; with a citation 4px after each claim |
+| Response actions `7:53` | Two 32px icon buttons, 2px apart | Copy: default, copied (check icon, "Copied"), failed (copy icon, "Couldn’t copy") |
+| Thinking status `7:58` | Spinner and "Thinking" in `body`, `text.muted`, 9px gap, at least 38px tall | None |
+| System note `7:61` | `ui`, `text.muted` | Text, such as "You stopped this response." |
+| Reply reference `7:70` | `surface.muted` fill, fully round, padding 2/4/2/13px, 9px gap. Reply icon (14px), quoted text in `caption`, Remove reference | Quoted text |
+
+### Composer `7:220`
+
+- White fill, 1px `border.composer` outline, `radius.composer`, `shadow.composer`.
+- The input row is at least 54px tall, with 9px side padding and 6px gaps: Attach, input, then Send or Stop.
+- Input text is `body`: `text.default` when typed, `text.placeholder` when empty.
+- The placeholder is "Describe a task" on a new chat and "Ask a follow-up" in a chat.
+- The maximum width is 680px on a new chat and 880px in a chat.
+- An optional reply reference sits above the input row, 9px from the top and sides.
+
+Variants: Send or Stop, placeholder or typed text. States: default, focus. Focus puts the outline around the whole field and leaves the border as it is.
+
+The border has 1.36:1 contrast on white, so do not rely on it alone to show the input.
+
+## Live run
+
+### Detail row `8:62` and detail panel `8:144`
+
+The panel has a `surface.muted` fill, `radius.panel`, padding 11/14px and 5px between rows. Each row has a `text.muted` label and a `text.default` value, both in `caption`, 14px apart. The label column is at least 64px wide and grows to the longest label.
+
+| Content | Rows |
+|---|---|
+| Failed request | Request, Response, Message, Page after |
+| Page | Page, Result |
+| Saved papers | One row per paper. A failed one adds "Failed" before the value |
+
+In All Steps the panel can end with a text button.
+
+### Activity row `8:346`
+
+At least 38px tall, padding 7/12px, text in `ui`. It has an action, a detail in `text.muted`, and an arrow.
+
+- **Settled:** the action is regular weight, `text.secondary`.
+- **Active:** the action is `ui-strong`, `text.default`.
+- **Failed:** "Failed" in `ui-strong` before the detail.
+- **Layout:** one line, or two equal halves once the row is wider than 480px.
+
+Variants: settled or active, one line or two halves, closed or open. States: default, hover, focus.
+
+### Activity trace `8:502`
+
+1px `border.divider` outline, `radius.card`. Activity rows are separated by 1px `border.row` lines. An open row shows its detail panel below, inset 12px from the sides and bottom. Examples: current, failed and stopped turns.
+
+### Preview card `8:560`
+
+1px `border.divider` outline, `radius.card`. The footer is at least 40px tall, with a globe icon, the tab name in `caption-strong`, and "Hide panel" or "Show panel" in `caption`, `text.muted`. The footer is a button, with the shared hover and focus.
+
+| View | Page area | Shown when |
+|---|---|---|
+| Opening | 280 x 168px with four skeleton bars. The footer reads "Opening browser" | The browser is starting |
+| Small | 280 x 168px | The live panel is open |
+| Large | 520 x 320px | The live panel is hidden |
+
+The page is drawn 640px wide and scaled down. An optional 2px `status.progress` load bar runs along the top.
+
+### Live panel `8:583`
+
+48% of the window, white, with a 1px `border.divider` on the left.
+
+- **Header, 52px:** the browser tab (`surface.muted` fill, `radius.control`, globe icon, name in `caption`), the step ("Step 5") and Hide panel.
+- **Address bar, 46px:** `surface.subtle` fill, decorative back, forward and reload, and a white address field with `radius.address`.
+- **Page:** fills the rest.
+- **Note, at least 52px, optional:** such as "Tamm 2021.pdf saved to Drive", in `caption`, `text.secondary`.
+
+## Run card
+
+### Run card `10:824`
+
+White fill, 1px `border.divider` outline, `radius.run-card`. It grows to fit its content. The tab row has 18px side padding, 26px between tabs and a divider below.
+
+| Tab | Content |
+|---|---|
+| Evidence | Timeline and page viewer, 14px padding and gap |
+| Failed Attempts | The same layout, with failed steps |
+| All Steps | A list of rows separated by `border.row` lines |
+
+The Failed Attempts tab can be removed for the reproduction version.
+
+### Timeline step `10:103`
+
+`radius.card`. The button row has padding 9/10/9/8px and a 10px gap, with a step marker and a title in `ui-strong`. Steps are 6px apart.
+
+- **Selected:** `surface.selected` fill, filled marker, and a body in `caption`, `text.detail`, lined up with the title.
+- **Failed:** adds "Failed" after the title. When selected, the body shows "What the agent tried", "What got in the way" and a "View in All Steps" text button.
+- **Connector:** 1.5px `misc.timeline-connector`. Solid when the next step follows directly, dashed when steps were skipped, none after the last step.
+
+States: default, focus. Focus outlines the button row only.
+
+### Page viewer `10:384`
+
+White fill, `radius.card`, 1.5px frame. The header is at least 46px tall with a `surface.subtle` fill: viewer badge, address in `caption`, `text.muted`, and Enlarge. The footer is at least 52px tall. The page scrolls between them.
+
+| View | Frame | Footer |
+|---|---|---|
+| Agent’s view | Solid `border.frame` | Replay controls |
+| Recorded result | Solid `border.frame` | Replay controls |
+| Result without replay | Solid `border.frame` | "No actions were captured for this attempt." |
+| Your exploration | Dashed `border.frame-exploring` | "You changed this page. The recorded run is unchanged." The header adds "Reset to agent’s view" |
+
+### Replay button `10:131`
+
+At least 36px tall and `size.replay-button-min-width` (130px) wide, padding 0/10px, 8px gap, `radius.control`, label in `caption-strong`.
+
+| Label | Icon | When |
+|---|---|---|
+| Replay actions | Play | Before playback, and on the last action |
+| Pause | Pause | While playing |
+| Resume | Play | Stopped partway |
+
+States: default, hover, focus.
+
+### Replay controls `10:188`
+
+At least 52px tall, padding 4/14/4/8px, 6px gap: replay button, Previous, Next, one tick per action 4px apart, then status text in `caption-status`, `text.muted`. Nothing beside the button moves when its label changes.
+
+| State | Button | Ticks | Status text |
+|---|---|---|---|
+| Not started | Replay actions | All filled | "3 actions recorded" |
+| Playing | Pause | Filled up to the current action | The current action |
+| Paused | Resume | Filled up to the current action | The current action |
+| Finished | Replay actions | All filled | The last action |
+
+### All Steps row `10:480`
+
+At least 40px tall, padding 8/18px, 12px gap: a 22px number in `caption`, `text.muted`, the title in `ui-strong`, the outcome in `ui`, `text.secondary`, and an arrow. Title and outcome share the width equally. A failed row adds "Failed" before the outcome. An open row shows its detail panel below, lined up with the title.
+
+Variants: normal or failed, closed or open. States: default, hover, focus.
+
+### Enlarged page `10:855`
+
+Covers the whole app in white, padding 16/24/24/24px, 14px gap. The top row has the Back button and the step title in `title`. The page viewer fills the rest, without the Enlarge button. Page text grows from 15px to 17px.
+
+## Recorded pages
+
+Recorded page `6:417` holds pictures of the websites the agent visited. Their colors are under `color.content` and their corners under `recorded.radius`. Do not reuse either in the product.
+
+| Page | Views |
+|---|---|
+| Article | Default, evidence, organization chosen, downloads off, references |
+| Reading list | Default, evidence |
+| Drive folder | Default, evidence |
+| Failed result | "Failed", a heading, the raw response in `mono` and a note |
+| Paper, search, journal contents, denied response | One view each |
+
+Three product elements can appear on them:
+
+- **Evidence ring:** `shadow.evidence-ring` around buttons, and `shadow.evidence-ring-tight` with a `surface.selected` fill on rows and counts.
+- **Agent cursor:** 24 x 26px arrow, `misc.agent-cursor` with a white outline.
+- **In-page notice:** `surface.muted` fill, `recorded.radius.notice`, Geist text.
+
+## Icons
+
+Use the drawings on the Figma Icons page. Icons take the current text color unless noted.
+
+| Icon | Size | Stroke | Used for |
+|---|---|---|---|
+| compose, search | 16 | 1.4 | New chat, Search |
+| sidebar | 18 | 1.4 | Toggle sidebar |
+| copy, check, reply | 16 | 1.4 | Response actions |
+| plus | 16 | 1.6 | Attach |
+| arrow-up | 16 | 1.7 | Send |
+| expand | 15 | 1.5 | Enlarge |
+| globe, arrow-left, reply-small | 14 | 1.5 | Browser tab, Back button, reply reference |
+| chevron-right, chevron-down | 12 | 1.5 | Closed and open disclosures. Right is also Next |
+| chevron-left | 12 | 1.5 | Previous |
+| close | 12 | 1.5 | Remove reference, Hide panel |
+| play, pause, stop | 12 | Solid | Replay button, Stop |
+| spinner | 14 | 1.5 | Thinking, Using browser. `status.track` ring with a `status.progress` arc |
+| browser-controls | 56 x 16 | 1.5 | Decorative. `text.muted`, with forward in `misc.icon-inactive` |
+| agent-cursor | 24 x 26 | 1.8 outline | Agent position |
+
+## Finished-run screen
+
+[Figma frame 10:1168](https://www.figma.com/design/9JyD5Kcff7ySrjIiahuAXV?node-id=10-1168) shows how the parts fit together at 1440 x 1080.
+
+- The sidebar is fixed. The main column stacks the chat header, the conversation and the composer.
+- Only the conversation scrolls. Its padding is 20/14/28/14px, and its content is centered.
+- The text column is 880px wide. Disclosure triggers are 900px wide, so they extend 10px past it on each side.
+- Space above each block: acknowledgment 26px, run summary 10px, run card 8px, response 18px, response actions 6px.
+- The composer area has 24px side padding and 22px below.

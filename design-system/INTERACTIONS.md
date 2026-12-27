@@ -1,0 +1,153 @@
+# Interactions
+
+How the interface behaves. The look of each state is in [COMPONENTS.md](COMPONENTS.md), and durations and curves are in [tokens.json](tokens.json) under `motion`.
+
+## Run lifecycle
+
+| Phase | Starts when | Shows | Ends when |
+|---|---|---|---|
+| New | First load, or New chat | Greeting, 680px composer, Send | The person sends text |
+| Thinking | Text is sent | User message, spinner, Stop | 600ms |
+| Acknowledging | After thinking | The acknowledgment | 400ms |
+| Opening | After the acknowledgment | "Using browser" and the skeleton preview | 500ms |
+| Running | The browser is open | Live preview, live panel, activity trace | The last action ends, or Stop |
+| Folding | The run finishes | The panel closes and the preview collapses | 420ms with the panel open, 300ms without |
+| Done | After folding | "Visited 12 pages, 1 failed attempt", the response, Copy, Reply | New chat |
+| Stopped | Stop, at any point from thinking to running | "You stopped this response.", and "Used browser" if the browser had opened | The person sends text |
+
+The run is scripted. Any text starts the same run, and the typed text becomes the message. Each action lasts 1300ms, except opening a paper (850ms), saving it (750ms), a timeout (1700ms) and the refused download (2200ms).
+
+## Composer
+
+| Input | Result |
+|---|---|
+| Enter or Send, with text, on a new or stopped chat | Starts a run. A stopped turn stays above the new one |
+| Enter or Send, with text, after a response | Adds the message, with its quote if replying, then a note that follow-ups are not answered |
+| Enter or Send, with no text | Sends nothing. Focus returns to the input |
+| Enter while the agent works | Sends nothing. The draft is kept |
+| Enter while composing text with an input method | Does not send |
+| Escape while replying | Removes the reply reference |
+| Stop | Stops the run. Focus returns to the input |
+
+The input is never disabled. The composer stays in place while the conversation scrolls.
+
+## Activity and live panel
+
+- The activity trace is closed by default. Only the person opens it.
+- Rows appear as each job begins. The active job is in the present tense and medium weight. Settled jobs are in the past tense and regular weight.
+- The conversation follows new content only while it is within 48px of the bottom. Opening the trace or one of its rows stops this, so the reading position holds.
+- The preview footer hides or shows the live panel. The panel also has a close button. Hiding the panel enlarges the preview.
+- The preview footer is disabled while the browser opens.
+- Live pages can be watched but not used.
+- The panel opens again at the start of each run.
+
+## Run card
+
+| Action | Result |
+|---|---|
+| Select "Visited 12 pages…" | Opens or closes the card. The first opening shows Evidence at its first step |
+| Select a tab | Switches view and clears replay and exploration. Failed Attempts starts at the first failure. Evidence keeps its last step |
+| Select a timeline step | Shows that page from the top and clears replay and exploration |
+| Citation 1 | Opens Evidence at step 9 and scrolls the card into view |
+| Citation 2 | Opens All Steps with step 13 expanded and focused |
+| View in All Steps | Opens All Steps with that step expanded and focused |
+| View this page in Evidence | Opens Evidence at that step |
+| View the page before it | Opens Evidence at the last page captured before the failure |
+| Select an All Steps row | Opens or closes it. Several can be open |
+
+The card changes height with its tab. Content below moves with it and never overlaps.
+
+### Replay
+
+| State | Button | Pressing it |
+|---|---|---|
+| Not started | Replay actions | Starts at the first action |
+| Playing | Pause | Stops on the current action |
+| Stopped partway, including after Previous or Next | Resume | Continues from the current action |
+| On the last action | Replay actions | Starts again at the first action |
+
+- Playback moves one action every 1500ms and stops on the last.
+- Previous and Next pause playback, and stop at the first and last actions.
+- Before playback the page shows its end state. Previous goes to the second-to-last action and Next to the first.
+- The status text names the current action. Before playback it gives the total, such as "3 actions recorded".
+- Previous, Next, the ticks and the status text stay in the same place in every state.
+- The agent cursor moves to the control being used. The page scrolls if that control is out of view.
+- An attempt with no recorded actions shows a note instead of the controls.
+
+In Evidence, rings mark what the agent read before playback and on the last action. They are hidden during the actions between and during exploration.
+
+### Exploration
+
+- Using a control on a recorded page starts an exploration. The frame becomes dashed, the badge reads "Your exploration", a reset button appears, and a note replaces the replay controls.
+- "Reset to agent’s view" returns to the recorded page. In Failed Attempts it returns to the replayed action.
+- Download PDF and choosing an organization both end in a notice, because the viewer is not connected to a real site.
+
+### Enlarged page
+
+- Enlarge opens the page over the whole app and moves focus to "Back to step 12" (or the current step).
+- Back or Escape closes it. Focus returns to Enlarge.
+
+## Copy and Reply
+
+- **Copy:** the icon becomes a check and the tooltip reads "Copied" for 2 seconds. If copying fails, the icon stays and the tooltip reads "Couldn’t copy" for 2 seconds.
+- **Reply:** adds the reply reference to the composer and moves focus to the input. Its close button or Escape removes it.
+
+## Hover and focus
+
+- Hover fills icon buttons, sidebar items, disclosure triggers, rows, the Back button, the replay button and the preview footer with `surface.muted`. Text buttons darken their underline.
+- Send, Stop, tabs, timeline steps and citations do not change on hover.
+- Copy, Reply and Stop show a tooltip on hover and on keyboard focus.
+- Every control shows the 2px outline on keyboard focus. The composer shows it around the whole field when its input has focus.
+- Nothing may cut off a focus outline, including the lists that hold activity rows and All Steps rows.
+
+## Motion
+
+| Movement | Token | Duration | Curve | Reduced motion |
+|---|---|---|---|---|
+| Tooltip | `tooltip` | 120ms | `ease` | Instant |
+| Greeting fades out | `greeting` | 160ms | `ease` | Instant |
+| Run card, thinking, working block and loaded page fade in | `fade-in` | 220ms | `ease-out` | None |
+| Disclosure opens or closes | `fold` | 300ms | `standard` | Instant |
+| User message rises 12px and fades in | `message-rise` | 300ms | `standard` | None |
+| Live panel, composer width, preview size, new-chat space | `panel` | 420ms | `standard` | Instant |
+| Assistant message revealed left to right | `message-reveal` | 450ms | `linear` | None |
+| Page load bar | `load-bar` | 500ms | `ease-out` | Not shown |
+| Agent cursor travels | `cursor` | 550ms | `standard` | Jumps |
+| Spinner, repeating | `spinner` | 900ms | `linear` | Still ring |
+| Skeleton pulse, repeating | `skeleton-pulse` | 1100ms | `ease-in-out` | Still |
+
+`standard` is `cubic-bezier(0.3, 0.7, 0.2, 1)`. Disclosure arrows turn instantly. Timed steps keep their pace with reduced motion.
+
+## Accessibility
+
+- Give every button and input an accessible name. Icon buttons use their action, such as "Previous action".
+- Announce Thinking, the viewer badge, the replay status and the copy result with `role="status"`. Use `aria-live="polite"` on the acknowledgment and the activity trace.
+- Use `aria-expanded` on disclosures, `aria-current` on the current chat and timeline step, and `aria-selected` on tabs.
+- Hide the decorative browser buttons from assistive technology.
+- Never use color as the only sign of failure.
+- Text needs at least 4.5:1 contrast. The composer placeholder is the closest to that limit, at 4.61:1.
+- The composer outline is 1.36:1, so the placeholder, Attach and Send must identify the input.
+
+## Responsive behavior
+
+| Width | Change |
+|---|---|
+| Above 900px | Sidebar, chat and live panel side by side |
+| 900px and below | The sidebar is hidden. The live panel moves above the chat, at 48% of the height |
+| 700px and below | The timeline is at most 260px tall and scrolls |
+
+At every width the conversation scrolls and the composer stays in view.
+
+## Not yet decided
+
+These have no design. Ask before filling them in.
+
+- Pressed and disabled looks, and an empty-input look for Send.
+- What Send does and shows while the run is folding. For now it sends nothing and keeps the draft.
+- What Search, Attach and the other chats do.
+- Tooltips for the other icon buttons.
+- Arrow-key movement between tabs, focus inside the enlarged page, and the focus outline on the scrolling recorded page.
+- Opening the sidebar at 900px and below. No screens exist for the narrow layouts.
+- Product errors, such as a failed send or a lost connection.
+- Answers to follow-up messages.
+- A dark theme.
