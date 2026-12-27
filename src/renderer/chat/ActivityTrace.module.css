@@ -37,8 +37,13 @@
   color: var(--color-semantic-text-muted);
 }
 .outcome strong { color: var(--color-semantic-text-error); font: var(--typography-ui-strong); }
-.arrow { flex: none; padding-left: var(--space-2); }
-.arrow { color: var(--color-semantic-text-muted); }
+.arrow { flex: none; padding-left: var(--space-2); color: var(--color-semantic-text-muted); }
+/* Too narrow for the longest row, so every outcome moves below its action. */
+@container (width < 320px) {
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-4); }
+  .outcome { grid-area: 2 / 1; }
+  .arrow { grid-area: 1 / 2 / span 2; }
+}
 @container (width > 480px) {
   .action { flex: 1 1 0; min-width: 0; }
 }

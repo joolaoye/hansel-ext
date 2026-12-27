@@ -23,7 +23,7 @@ The run is scripted. Any text starts the same run, and the typed text becomes th
 |---|---|
 | Enter or Send, with text, on a new or stopped chat | Starts a run. A stopped turn stays above the new one |
 | Enter or Send, with text, after a response | Adds the message, with its quote if replying, then a note that follow-ups are not answered |
-| Enter or Send, with no text | Sends nothing. Focus returns to the input |
+| Enter or Send, with no text | Sends nothing. Send is gray until there is text. Focus returns to the input |
 | Enter while the agent works | Sends nothing. The draft is kept |
 | Enter or Send during folding | Sends nothing. The draft is kept until folding finishes |
 | Enter while composing text with an input method | Does not send |
@@ -185,7 +185,7 @@ Attach is inert. At 900px and below the sidebar stays hidden, so New chat and Se
 
 Defer the following until a later design review.
 
-- Pressed and disabled looks, and an empty-input look for Send.
+- Pressed and disabled looks.
 - Tooltips for the other icon buttons.
 - Product errors, such as a failed send or a lost connection.
 - Answers to follow-up messages.

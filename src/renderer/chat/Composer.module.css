@@ -37,6 +37,12 @@
   color: var(--color-semantic-text-on-fill);
 }
 .action[data-stop] svg { fill: currentColor; }
+/* Nothing to send yet. A click still moves the focus to the input. */
+.action[data-empty] {
+  background: var(--color-semantic-surface-current);
+  color: var(--color-semantic-text-muted);
+  cursor: default;
+}
 .reply {
   display: flex;
   align-items: center;

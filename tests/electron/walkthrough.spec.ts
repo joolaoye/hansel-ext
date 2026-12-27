@@ -163,6 +163,48 @@ test('Stop keeps the partial trace and never shows the rest of the run', async (
   await expect(page.getByText('You stopped this response.')).toBeVisible()
 })
 
+test('Send is gray until there is text, in a new chat and after a response', async ({ open }) => {
+  const { page } = await open('extension')
+  const input = page.getByRole('textbox')
+  const look = () => button(page, 'Send').evaluate(element => getComputedStyle(element).backgroundColor)
+  const expectEmpty = async () => {
+    await expect(button(page, 'Send')).toHaveAttribute('aria-disabled', 'true')
+    const empty = await look()
+    // Playwright does not click a disabled control unless forced, but a person can.
+    await button(page, 'Send').click({ force: true })
+    await expect(input).toBeFocused()
+    await input.fill('   ')
+    expect(await look()).toBe(empty)
+    await input.fill('Why?')
+    await expect(button(page, 'Send')).not.toHaveAttribute('aria-disabled')
+    expect(await look()).not.toBe(empty)
+    await input.fill('')
+    expect(await look()).toBe(empty)
+  }
+  await expectEmpty()
+  await send(page)
+  await expect(button(page, 'Stop')).not.toHaveAttribute('aria-disabled')
+  await page.clock.runFor(32_000)
+  await expect(summary(page)).toBeVisible()
+  await expectEmpty()
+})
+
+test('narrow activity rows show their whole text', async ({ open }) => {
+  const { page } = await open('extension')
+  await page.setViewportSize({ width: 1024, height: 664 })
+  await send(page)
+  await page.clock.runFor(1600)
+  await button(page, 'Using browser').click()
+  const row = button(page, /Download the PDF/)
+  for (let i = 0; i < 60 && !await row.count(); i++) await page.clock.runFor(500)
+  await settle(page)
+  const [action, outcome] = await Promise.all([row.getByText('Download the PDF'), row.getByText('Access denied')]
+    .map(async text => (await text.boundingBox())!))
+  expect(outcome!.y).toBeGreaterThanOrEqual(action!.y + action!.height)
+  expect(action!.height).toBeLessThan(24)
+  expect(outcome!.height).toBeLessThan(24)
+})
+
 test('closing the live panel lets the run continue', async ({ open }) => {
   const { page } = await open('extension')
   await send(page)

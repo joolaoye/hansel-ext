@@ -568,7 +568,7 @@ There is one theme, light.
 
 `palette` holds the raw colors. Every other group is a role that points to one of them. Use the roles, not the palette.
 
-- **Primary (#2459C4)** fills Send and Stop. The same blue colors text buttons, citation numbers, focus outlines, the spinner and replay progress.
+- **Primary (#2459C4)** fills Send, once there is text, and Stop. The same blue colors text buttons, citation numbers, focus outlines, the spinner and replay progress.
 - **Text** has four working grays: default #17191C, secondary #45494F, detail #3B4048 and muted #5F646B. Detail is only for the body of a selected timeline step. Placeholder #757575 is only for the empty composer.
 - **Surfaces** are white, subtle #F7F8F9 for the sidebar and viewer header, muted #F3F4F6 for hover and detail panels, and current #E8EAED for the current chat.
 - **Selected (#E9F1FE)** is behind user messages, citations, the selected timeline step and highlighted evidence.
@@ -673,7 +673,7 @@ Hover is a muted gray fill. Focus is a 2px blue outline, 2px away from the contr
 - Do keep recorded pages visually distinct from pages the person has changed.
 - Do write "Failed" beside anything colored as a failure.
 - Do say when a page was not captured, rather than showing a substitute.
-- Do keep solid blue buttons for Send and Stop.
+- Do keep solid blue buttons for Send and Stop. Send is gray until there is text.
 - Do use role tokens. Change a role's target, not the value inside a component.
 - Do keep the whole focus outline visible. Containers must not cut it off.
 - Don't use publisher colors or Source Serif 4 in the product interface.

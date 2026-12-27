@@ -34,7 +34,7 @@ States: default, hover, focus. The icon is centered and can be swapped.
 
 ### Composer action `5:73`
 
-38px circle, `action.primary` fill, white icon. Variants: Send (arrow up, 16px) and Stop (square, 12px). States: default, focus. Stop shows its tooltip on hover and focus.
+38px circle, `action.primary` fill, white icon. Variants: Send (arrow up, 16px) and Stop (square, 12px). States: default, focus, and empty for Send. With no text, Send has a `surface.current` fill and a `text.muted` icon. Stop shows its tooltip on hover and focus.
 
 ### Text button `5:82`
 
@@ -155,9 +155,9 @@ At least 38px tall, padding 7/12px, text in `ui`. It has an action, a detail in 
 - **Settled:** the action is regular weight, `text.secondary`.
 - **Active:** the action is `ui-strong`, `text.default`.
 - **Failed:** "Failed" in `ui-strong` before the detail.
-- **Layout:** one line, or two equal halves once the row is wider than 480px.
+- **Layout:** one line, or two equal halves once the row is wider than 480px. Below 320px the detail moves under the action, so nothing is cut off. That layout is not in Figma yet.
 
-Variants: settled or active, one line or two halves, closed or open. States: default, hover, focus.
+Variants: settled or active, stacked, one line or two halves, closed or open. States: default, hover, focus.
 
 ### Activity trace `8:502`
 

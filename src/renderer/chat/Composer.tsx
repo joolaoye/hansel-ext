@@ -23,10 +23,11 @@ export function Composer({ inputRef, inChat, working, draft, reply, onDraft, onS
     if (event.key === 'Escape' && reply !== null) onRemoveReply()
   }
   const prompt = inChat ? 'Ask a follow-up' : 'Describe a task'
+  const empty = !working && draft.trim() === ''
   // One button, so keyboard focus is not lost when the run ends on its own.
   const button = (
     <button type="button" className={styles.action} aria-label={working ? 'Stop' : 'Send'}
-      data-stop={working || undefined}
+      data-stop={working || undefined} data-empty={empty || undefined} aria-disabled={empty || undefined}
       onClick={working ? onStop : onSend}>
       {working ? <Icon icon={Square} size={12} /> : <Icon icon={ArrowUp} stroke={1.7} />}
     </button>
