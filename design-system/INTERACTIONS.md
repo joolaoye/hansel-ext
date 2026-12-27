@@ -94,7 +94,7 @@ Step 12 highlights both controls. Reading them does not activate either one. Ste
 - Before playback the page shows its end state. Previous goes to the second-to-last action and Next to the first.
 - The status text names the current action. Before playback it gives the total, such as "3 actions recorded".
 - Previous, Next, the ticks and the status text stay in the same place in every state.
-- The agent cursor moves to the control being used. The page scrolls if that control is out of view.
+- The agent cursor moves to the control being used. The page scrolls if that control is out of view. When the agent reads the access options, the cursor rests between the two buttons, so neither looks chosen.
 - An attempt with no recorded actions shows a note instead of the controls.
 
 In Evidence, rings mark what the agent read before playback and on the last action. They are hidden during the actions between and during exploration.

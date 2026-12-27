@@ -186,6 +186,14 @@ test('replay stays in one step, and exploring pauses it until Reset', async ({ o
   await expect(status(page)).toHaveText('Opened the article')
   await page.clock.runFor(20_000)
   await expect(status(page)).toHaveText('Read the access options')
+  // The cursor rests between the two options, so neither looks tried.
+  await settle(page)
+  const [left, arrow, right] = await Promise.all([
+    viewer(page).getByRole('button', { name: 'Download PDF' }), viewer(page).locator('img[src*="agent-cursor"]'),
+    viewer(page).getByRole('button', { name: 'Access through your organization' })
+  ].map(async item => (await item.boundingBox())!))
+  expect(arrow!.x + 3).toBeGreaterThanOrEqual(left!.x + left!.width)
+  expect(arrow!.x + 18).toBeLessThanOrEqual(right!.x)
   await expect(viewer(page).locator('[aria-current=step]')).toContainText('Find the eighth paper')
 
   await button(page, 'Access through your organization').click()

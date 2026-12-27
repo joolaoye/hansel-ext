@@ -154,6 +154,19 @@ function Article({ page, mark, use, controls }: {
   )
 }
 
+/** Reading a group of options must not look like choosing one, so the arrow rests in the gap. */
+function between(group: HTMLElement) {
+  const [first, second] = Array.from(group.children) as [HTMLElement, HTMLElement]
+  const right = first.offsetLeft - group.offsetLeft + first.offsetWidth
+  const bottom = first.offsetTop - group.offsetTop + first.offsetHeight
+  const nextLeft = second.offsetLeft - group.offsetLeft
+  const nextTop = second.offsetTop - group.offsetTop
+  // The arrow is drawn around (10.5, 12.5) in its image.
+  return nextTop >= bottom
+    ? { x: first.offsetWidth / 2 - 10.5, y: (bottom + nextTop) / 2 - 12.5 }
+    : { x: (right + nextLeft) / 2 - 10.5, y: first.offsetHeight * 0.55 }
+}
+
 export function RecordedPage({ frame, live, highlights, cursor, controls, onControl, enlarged }: PageViewProps) {
   const scroller = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLDivElement>(null)
@@ -170,7 +183,9 @@ export function RecordedPage({ frame, live, highlights, cursor, controls, onCont
       x += el.offsetLeft
       y += el.offsetTop
     }
-    setPosition({ x: x + Math.min(target.offsetWidth * 0.6, 260), y: y + target.offsetHeight * 0.55 })
+    const rest = cursor === 'access-options' ? between(target) :
+      { x: Math.min(target.offsetWidth * 0.6, 260), y: target.offsetHeight * 0.55 }
+    setPosition({ x: x + rest.x, y: y + rest.y })
     return { top: y, bottom: y + target.offsetHeight }
   }, [cursor, address])
 
