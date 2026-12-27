@@ -30,6 +30,8 @@
 }
 
 .conversation {
+  /* Holds the hidden announcements, which would otherwise make the whole app scroll. */
+  position: relative;
   flex: 1 1 0;
   min-height: 0;
   overflow: hidden auto;

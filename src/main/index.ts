@@ -7,13 +7,16 @@ const devURL = !app.isPackaged && process.env.ELECTRON_RENDERER_URL
 
 function openWindow() {
   const window = new BrowserWindow({
-    width: 1440, height: 1080, minHeight: 560, useContentSize: true,
+    width: 1440, height: 1080, useContentSize: true,
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),
       sandbox: true, contextIsolation: true, nodeIntegration: false,
       additionalArguments: ['--hansel-condition=' + condition]
     }
   })
+  // The minimum includes the title bar, and the app needs 560px below it.
+  const titleBar = window.getSize()[1]! - window.getContentSize()[1]!
+  window.setMinimumSize(0, 560 + titleBar)
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', event => event.preventDefault())
   if (devURL) void window.loadURL(devURL)

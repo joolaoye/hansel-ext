@@ -189,6 +189,25 @@ test('Send is gray until there is text, in a new chat and after a response', asy
   await expectEmpty()
 })
 
+test('the app fits its smallest window, and wheeling past the end moves only the conversation', async ({ open }) => {
+  const { app, page } = await open('extension')
+  const height = await app.evaluate(({ BrowserWindow }) => {
+    const window = BrowserWindow.getAllWindows()[0]!
+    window.setSize(920, 100)
+    return window.getContentSize()[1]!
+  })
+  expect(height).toBe(560)
+  await page.setViewportSize({ width: 920, height })
+  await finish(page)
+  await button(page, 'Citation 2').click()
+  await settle(page)
+  await page.mouse.move(580, 300)
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 2000)
+  await expect(button(page, 'Copy')).toBeInViewport()
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  await expect(button(page, 'New chat')).toBeInViewport({ ratio: 1 })
+})
+
 test('narrow activity rows show their whole text', async ({ open }) => {
   const { page } = await open('extension')
   await page.setViewportSize({ width: 1024, height: 664 })
@@ -484,7 +503,9 @@ for (const condition of conditions) test(condition + ': narrow windows keep ever
       await settle(page)
       await expect(page.getByRole('complementary')).toBeVisible({ visible: width > 900 })
       await expect(composer).toBeInViewport({ ratio: 1 })
-      expect(await page.evaluate(() => document.documentElement.scrollWidth), state + ' ' + width).toBe(width)
+      // Only the conversation scrolls, never the app around it.
+      expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]),
+        state + ' ' + width).toEqual([width, 800])
       await page.screenshot({ path: info.outputPath(state + '-' + width + '.png'), scale: 'css' })
     }
   }
