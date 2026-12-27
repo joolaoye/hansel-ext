@@ -15,7 +15,7 @@ How the interface behaves. The look of each state is in [COMPONENTS.md](COMPONEN
 | Done | After folding | "Visited 12 pages, 1 failed attempt", the response, Copy, Reply | It stays |
 | Stopped | Stop, at any point from thinking to running | "You stopped this response.", and "Used browser" if the browser had opened | The person sends text |
 
-The run is scripted. Any text starts the same run, and the typed text becomes the message. Each action lasts 1300ms, except opening a paper (850ms), saving it (750ms), a timeout (1700ms) and the refused download (2200ms).
+The run is scripted. Any text starts the same run, and the typed text becomes the message. Each action lasts 1300ms, except opening a paper (750ms), saving it (850ms), a timeout (1700ms) and the refused download (2200ms).
 
 ## Composer
 
@@ -94,7 +94,9 @@ Step 12 highlights both controls. Reading them does not activate either one. Ste
 - Before playback the page shows its end state. Previous goes to the second-to-last action and Next to the first.
 - The status text names the current action. Before playback it gives the total, such as "3 actions recorded".
 - Previous, Next, the ticks and the status text stay in the same place in every state.
-- The agent cursor moves to the control being used. The page scrolls if that control is out of view. When the agent reads the access options, the cursor rests between the two buttons, so neither looks chosen.
+- The agent cursor moves to the control being used. The page scrolls if that control is out of view. When the agent reads the access options, the cursor's tip rests between the two buttons, so neither looks chosen.
+- On arrival, the cursor says what the agent is doing. **Reading** sweeps a tint over the words. **Clicking** rings the control, presses it in and sends out a ripple. **Searching** rings the search box. Each action in the recording says which one it is, and both versions show the same.
+- On a new live page the cursor is already in place, so nothing waits for it.
 - An attempt with no recorded actions shows a note instead of the controls.
 
 In Evidence, rings mark what the agent read before playback and on the last action. They are hidden during the actions between and during exploration.
@@ -153,7 +155,10 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 | Live panel, composer width, preview size, new-chat space | `panel` | 420ms | `standard` | Instant |
 | Assistant message revealed left to right | `message-reveal` | 450ms | `linear` | None |
 | Page load bar | `load-bar` | 500ms | `ease-out` | Not shown |
-| Agent cursor travels | `cursor` | 550ms | `standard` | Jumps |
+| Agent cursor travels | `cursor` | 400ms | `standard` | Jumps |
+| Agent's word and ring appear | `tooltip` | 120ms | `ease` | Instant |
+| Tint crosses what the agent reads | `agent-read` | 600ms | `ease-out` | Instant |
+| Click ripple, and the control pressing in | `agent-click` | 450ms | `ease-out` | None |
 | Spinner, repeating | `spinner` | 900ms | `linear` | Still ring |
 | Skeleton pulse, repeating | `skeleton-pulse` | 1100ms | `ease-in-out` | Still |
 

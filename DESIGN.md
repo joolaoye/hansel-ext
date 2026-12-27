@@ -79,7 +79,8 @@ colors:
     icon-inactive: "{colors.palette.gray-05}"
     skeleton-title: "{colors.palette.gray-14}"
     skeleton-line: "{colors.palette.gray-17}"
-    agent-cursor: "{colors.palette.gray-01}"
+    agent-cursor: "{colors.palette.blue-04}"
+    agent-touch: "rgba(59, 118, 232, 0.18)"
 typography:
   greeting:
     fontFamily: "Geist, 'Helvetica Neue', Arial, sans-serif"
@@ -277,9 +278,17 @@ motion:
     delay: 0ms
     timingFunction: ease-out
   cursor:
-    duration: 550ms
+    duration: 400ms
     delay: 0ms
     timingFunction: cubic-bezier(0.3, 0.7, 0.2, 1)
+  agent-read:
+    duration: 600ms
+    delay: 0ms
+    timingFunction: ease-out
+  agent-click:
+    duration: 450ms
+    delay: 0ms
+    timingFunction: ease-out
   spinner:
     duration: 900ms
     delay: 0ms
@@ -575,7 +584,8 @@ There is one theme, light.
 - **Borders** are light. Row #ECEEF1 separates list rows. Divider #E6E8EB separates sections and outlines cards. Frame #D9DDE2 outlines the page viewer and the Back button. The composer uses the same gray through its own role, `border.composer`.
 - **Strong control border (#858A92)** is for a control that nothing else identifies. No component uses it now.
 - **Status** is captured #1B7A43 and failed #B92C25. A failure always includes the word "Failed" or "failed attempt".
-- **Evidence highlight (#3B76E8)** rings what the agent read. It is a different blue from the focus outline.
+- **Evidence highlight (#3B76E8)** rings what the agent read. It is a different blue from the focus outline. It also rings what the agent clicks, and tints the words it is reading.
+- **Agent cursor (#2459C4)** and its bubble are blue, so they stand out from page text and from the person's own black pointer.
 
 The composer outline has 1.36:1 contrast on white. The placeholder, Attach and Send must therefore be enough to show where the input is.
 

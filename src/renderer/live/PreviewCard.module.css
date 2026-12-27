@@ -21,6 +21,7 @@
 
 /* Drawn at full size, then scaled to the card, which can be resizing. */
 .scaled {
+  --agent-word: none;
   --scale: tan(atan2(100cqw, var(--size-recorded-page-width)));
   position: absolute;
   inset: 0 auto auto 0;

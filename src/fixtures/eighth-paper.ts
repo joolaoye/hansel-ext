@@ -1,4 +1,4 @@
-import type { Job, PageSnapshot, RecordedAction, RunRecord, StepRecord } from '../shared/run'
+import type { Gesture, Job, PageSnapshot, RecordedAction, RunRecord, StepRecord } from '../shared/run'
 
 // Display-only .example addresses fill gaps in the recorded-page examples.
 function paper(author: string, title: string, journal: string, address: string, size: string | null, body = '') {
@@ -65,8 +65,8 @@ const refusal = {
   message: '“This PDF is not included in your current access.”'
 }
 
-function action(page: PageSnapshot, target: string, label: string, liveMs = 1300): RecordedAction {
-  return { label, liveMs, frame: { kind: 'page', page, target } }
+function action(gesture: Gesture, page: PageSnapshot, target: string, label: string, liveMs = 1300): RecordedAction {
+  return { label, liveMs, frame: { kind: 'page', page, target, gesture } }
 }
 
 const jobs = {
@@ -85,9 +85,9 @@ function capture(job: Job, title: string, outcome: string, after: PageSnapshot, 
 }
 
 capture(jobs.open, 'Open the reading list', 'Read eight titles', list, [
-  action(list, 'heading', 'Opened the reading list'),
-  action(list, 'titles', 'Read eight titles'),
-  action(list, 'row-8', 'Located the eighth paper')
+  action('read', list, 'heading', 'Opened the reading list'),
+  action('read', list, 'titles', 'Read eight titles'),
+  action('read', list, 'row-8', 'Located the eighth paper')
 ])
 
 for (const [index, paper] of papers.slice(0, 7).entries()) {
@@ -96,34 +96,34 @@ for (const [index, paper] of papers.slice(0, 7).entries()) {
     journal: paper.journal, author: paper.author, heading: paper.title, body: paper.body
   }
   capture(jobs.save, 'Save paper ' + (index + 1) + ', ' + paper.author, 'Saved to Drive', page, [
-    action(page, 'heading', 'Opened ' + paper.author, 850),
-    { ...action(page, 'download', 'Saved ' + paper.author + '.pdf to Drive', 750),
+    action('read', page, 'heading', 'Opened ' + paper.author, 750),
+    { ...action('click', page, 'download', 'Saved ' + paper.author + '.pdf to Drive', 850),
       note: paper.author + '.pdf saved to Drive' }
   ])
 }
 
 capture(jobs.check, 'Check the Drive folder', 'Found seven PDFs', folder, [
-  action(folder, 'heading', 'Opened the Drive folder'),
-  action(folder, 'filenames', 'Checked the filenames'),
-  action(folder, 'count', 'Read “7 files”')
+  action('read', folder, 'heading', 'Opened the Drive folder'),
+  action('read', folder, 'filenames', 'Checked the filenames'),
+  action('read', folder, 'count', 'Read “7 files”')
 ])
 capture(jobs.find, 'Search for the eighth paper', 'Found the journal', search, [
-  action(search, 'query', 'Searched for the eighth paper')
+  action('search', search, 'query', 'Searched for the eighth paper')
 ])
 capture(jobs.find, 'Open the journal issue', 'Found the article in the contents', issue, [
-  action(issue, 'heading', 'Opened the journal issue')
+  action('read', issue, 'heading', 'Opened the journal issue')
 ])
 capture(jobs.find, 'Find the eighth paper', 'Opened the article page', article, [
-  action(issue, 'slow-water', 'Clicked “Slow Water” in the issue'),
-  action(article, 'heading', 'Opened the article'),
-  action(article, 'access-options', 'Read the access options')
+  action('click', issue, 'slow-water', 'Clicked “Slow Water” in the issue'),
+  action('read', article, 'heading', 'Opened the article'),
+  action('read', article, 'access-options', 'Read the access options')
 ])
 steps.push({
   id: 13, kind: 'failed', title: 'Download the PDF', outcome: 'Access denied', job: jobs.download,
   before: article, after: null, result: refusal,
   attempt: { tried: 'The PDF link on the article page', obstacle: 'The publisher refused the request' },
   actions: [
-    action(article, 'download', 'Clicked Download PDF'),
+    action('click', article, 'download', 'Clicked Download PDF'),
     { label: 'Received 403 Forbidden', liveMs: 2200, frame: { kind: 'result', result: refusal } }
   ]
 }, {

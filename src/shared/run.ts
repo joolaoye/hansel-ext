@@ -30,8 +30,11 @@ export interface RecordedResult {
   readonly message: string
 }
 
+/** What the agent does to an action's target. */
+export type Gesture = 'read' | 'click' | 'search'
+
 export type ActionFrame =
-  | { readonly kind: 'page'; readonly page: PageSnapshot; readonly target: string }
+  | { readonly kind: 'page'; readonly page: PageSnapshot; readonly target: string; readonly gesture?: Gesture }
   | { readonly kind: 'result'; readonly result: RecordedResult }
 
 export interface RecordedAction {

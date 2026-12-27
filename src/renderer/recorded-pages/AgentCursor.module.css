@@ -1,0 +1,82 @@
+/* `--arrive` is how long the arrow travels first. RecordedPage sets it. */
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: transform var(--motion-transition-cursor);
+}
+.cursor::before, .ripple {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-full);
+  background: var(--color-semantic-misc-agent-touch);
+  content: '';
+}
+.cursor img {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  max-width: none;
+  transform-origin: 4px 4px;
+}
+.cursor img[data-clicks] { animation: press var(--motion-transition-agent-click) var(--arrive); }
+
+.word {
+  position: absolute;
+  top: 20px;
+  left: 17px;
+  padding: var(--space-3) var(--space-9);
+  border-radius: var(--radius-xs) var(--radius-md) var(--radius-md);
+  background: var(--color-semantic-misc-agent-cursor);
+  color: var(--color-semantic-text-on-fill);
+  font: var(--typography-caption-strong);
+  white-space: nowrap;
+  /* The small preview is too small to read, so it hides the word. */
+  display: var(--agent-word, block);
+  animation: appear var(--motion-transition-tooltip) var(--arrive) backwards;
+}
+.word[data-side='left'] {
+  right: -6px;
+  left: auto;
+  border-radius: var(--radius-md) var(--radius-xs) var(--radius-md) var(--radius-md);
+}
+.word[data-side='right'] { top: -3px; left: 28px; }
+
+.tint {
+  --reach: var(--space-4);
+  position: absolute;
+  border-radius: var(--radius-xs);
+  background: var(--color-semantic-misc-agent-touch);
+  box-shadow: 0 0 0 var(--reach) var(--color-semantic-misc-agent-touch);
+  animation: cross var(--motion-transition-agent-read) var(--arrive) backwards;
+}
+/* One band behind a group of options, so none of them looks picked out. */
+.tint[data-group] { --reach: var(--space-9); }
+.ring {
+  position: absolute;
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-evidence-ring);
+  animation: appear var(--motion-transition-tooltip) var(--arrive) backwards;
+}
+.ripple { opacity: 0; animation: ripple var(--motion-transition-agent-click) var(--arrive); }
+
+@keyframes appear { from { opacity: 0; } }
+@keyframes cross {
+  from { clip-path: inset(calc(-1 * var(--reach)) 100% calc(-1 * var(--reach)) calc(-1 * var(--reach))); }
+  to { clip-path: inset(calc(-1 * var(--reach))); }
+}
+@keyframes press { 40% { transform: scale(0.86); } }
+@keyframes ripple {
+  from { opacity: 1; transform: scale(0.4); }
+  to { opacity: 0; transform: scale(1.9); }
+}

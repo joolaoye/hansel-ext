@@ -2,16 +2,17 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { ComponentProps, ReactNode } from 'react'
 import type { PageViewProps } from '../contracts'
 import type { PageSnapshot } from '../../shared/run'
-import agentCursor from '../foundation/assets/agent-cursor.svg'
 import chartAxis from '../foundation/assets/chart-axis.svg'
 import chartDammed from '../foundation/assets/chart-dammed.svg'
 import chartUndammed from '../foundation/assets/chart-undammed.svg'
+import { AgentCursor, spotOn } from './AgentCursor'
+import type { Spot } from './AgentCursor'
 import styles from './RecordedPage.module.css'
 
 type Of<K extends PageSnapshot['kind']> = Extract<PageSnapshot, { kind: K }>
 
-/** Tags an element the recording can point to, and says whether it is ringed. */
-type Mark = (target: string) => { 'data-target': string; 'data-ringed'?: true }
+/** Tags an element the recording can point to, and says whether it is ringed or being clicked. */
+type Mark = (target: string) => { 'data-target': string; 'data-ringed'?: true; 'data-clicked'?: true }
 /** Props that make a control act during exploration, or leave it inert. */
 type Use = (control: string, value: string) => Pick<ComponentProps<'button'>, 'onClick' | 'tabIndex'>
 
@@ -83,7 +84,7 @@ function Issue({ page, mark }: { page: Of<'issue'>; mark: Mark }) {
       <h1 className={styles.issueHeading} {...mark('heading')}>{page.heading}</h1>
       <ul className={styles.contents}>
         {page.contents.map(entry => entry === page.linked
-          ? <li key={entry} {...mark('slow-water')}><strong>{entry}</strong></li>
+          ? <li key={entry}><strong {...mark('slow-water')}>{entry}</strong></li>
           : <li key={entry}>{entry}</li>)}
       </ul>
     </Publisher>
@@ -154,40 +155,23 @@ function Article({ page, mark, use, controls }: {
   )
 }
 
-/** Reading a group of options must not look like choosing one, so the arrow rests in the gap. */
-function between(group: HTMLElement) {
-  const [first, second] = Array.from(group.children) as [HTMLElement, HTMLElement]
-  const right = first.offsetLeft - group.offsetLeft + first.offsetWidth
-  const bottom = first.offsetTop - group.offsetTop + first.offsetHeight
-  const nextLeft = second.offsetLeft - group.offsetLeft
-  const nextTop = second.offsetTop - group.offsetTop
-  // The arrow is drawn around (10.5, 12.5) in its image.
-  return nextTop >= bottom
-    ? { x: first.offsetWidth / 2 - 10.5, y: (bottom + nextTop) / 2 - 12.5 }
-    : { x: (right + nextLeft) / 2 - 10.5, y: first.offsetHeight * 0.55 }
-}
-
 export function RecordedPage({ frame, live, highlights, cursor, controls, onControl, enlarged }: PageViewProps) {
   const scroller = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLDivElement>(null)
-  const [position, setPosition] = useState<{ x: number; y: number } | null>(null)
+  const [spot, setSpot] = useState<Spot | null>(null)
   const page = frame.kind === 'page' ? frame.page : null
   const address = page?.address
+  const gesture = (frame.kind === 'page' && frame.gesture) || 'read'
 
   const place = useCallback(() => {
     const target = cursor && canvas.current?.querySelector<HTMLElement>('[data-target="' + CSS.escape(cursor) + '"]')
-    if (!target) return setPosition(null)
-    // Layout offsets ignore transforms, so the scaled preview places the cursor correctly.
-    let x = 0, y = 0
-    for (let el: HTMLElement | null = target; el && el !== canvas.current; el = el.offsetParent as HTMLElement | null) {
-      x += el.offsetLeft
-      y += el.offsetTop
-    }
-    const rest = cursor === 'access-options' ? between(target) :
-      { x: Math.min(target.offsetWidth * 0.6, 260), y: target.offsetHeight * 0.55 }
-    setPosition({ x: x + rest.x, y: y + rest.y })
-    return { top: y, bottom: y + target.offsetHeight }
-  }, [cursor, address])
+    if (!target) return setSpot(null)
+    const next = spotOn(target, canvas.current!, gesture)
+    // Resizing places the arrow again without a new trip.
+    setSpot(last => ({ ...next, travels: last?.target === next.target ? last.travels : !!last }))
+    const top = next.box.y
+    return { top, bottom: top + next.box.height }
+  }, [cursor, address, gesture])
 
   useLayoutEffect(() => { scroller.current!.scrollTop = 0 }, [address])
 
@@ -208,7 +192,11 @@ export function RecordedPage({ frame, live, highlights, cursor, controls, onCont
     return () => observer.disconnect()
   }, [place])
 
-  const mark: Mark = target => ({ 'data-target': target, 'data-ringed': highlights?.includes(target) || undefined })
+  const mark: Mark = target => ({
+    'data-target': target,
+    'data-ringed': highlights?.includes(target) || undefined,
+    'data-clicked': (spot?.target === target && gesture === 'click') || undefined
+  })
   const use: Use = (control, value) => onControl && !live
     ? { onClick: () => onControl(control, value) }
     : { tabIndex: -1 }
@@ -217,7 +205,7 @@ export function RecordedPage({ frame, live, highlights, cursor, controls, onCont
     <div ref={scroller} className={styles.scroller} data-enlarged={enlarged || undefined}
       data-usable={(onControl && !live) || undefined}
       role="region" aria-label={page?.title ?? 'Recorded result'} tabIndex={0}>
-      <div ref={canvas} className={styles.canvas}>
+      <div ref={canvas} className={styles.canvas} data-travels={spot?.travels || undefined}>
         {frame.kind === 'result' && (live ? (
           <div className={styles.raw}>{frame.result.response}<br />{frame.result.message}</div>
         ) : (
@@ -234,10 +222,7 @@ export function RecordedPage({ frame, live, highlights, cursor, controls, onCont
         {page?.kind === 'paper' && <Paper page={page} mark={mark} />}
         {page?.kind === 'issue' && <Issue page={page} mark={mark} />}
         {page?.kind === 'article' && <Article page={page} mark={mark} use={use} controls={controls} />}
-        {position && (
-          <img src={agentCursor} alt="" className={styles.cursor}
-            style={{ transform: `translate(${position.x}px, ${position.y}px)` }} />
-        )}
+        {spot && <AgentCursor spot={spot} gesture={gesture} />}
       </div>
     </div>
   )

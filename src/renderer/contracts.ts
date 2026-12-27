@@ -15,7 +15,7 @@ export interface PageViewProps {
   readonly live?: boolean
   /** Targets to ring. */
   readonly highlights?: readonly string[]
-  /** The target under the agent cursor. */
+  /** The target under the agent cursor. The frame says what the agent does to it. */
   readonly cursor?: string | null
   /** Exploration values, laid over the snapshot's own controls. */
   readonly controls?: Controls | null

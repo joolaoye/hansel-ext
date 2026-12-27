@@ -267,7 +267,9 @@ Recorded page `6:417` holds pictures of the websites the agent visited. Their co
 Three product elements can appear on them:
 
 - **Evidence ring:** `shadow.evidence-ring` around buttons, and `shadow.evidence-ring-tight` with a `surface.selected` fill on rows and counts.
-- **Agent cursor:** 24 x 26px arrow, `misc.agent-cursor` with a white outline.
+- **Agent cursor:** `misc.agent-cursor` dart with a white outline, in a 38px `misc.agent-touch` circle. A bubble at its lower right says Reading, Clicking or Searching, in `caption-strong`. The small preview hides the bubble.
+- **Reading tint:** `misc.agent-touch` over the words being read. The two access options share one band.
+- **Click mark:** `shadow.evidence-ring` around the control, with one `misc.agent-touch` ripple. Searching gets the ring only.
 - **In-page notice:** `surface.muted` fill, `recorded.radius.notice`, Geist text.
 
 ## Icons
@@ -297,7 +299,7 @@ These stay as custom drawings in `foundation/assets/`, because they are part of 
 |---|---|---|---|
 | play, pause | 12 | Solid | Replay button |
 | spinner | 14 | 1.5 | Thinking, Using browser. `status.track` ring with a `status.progress` arc |
-| agent-cursor | 24 x 26 | 1.8 outline | Agent position |
+| agent-cursor | 26 x 26 | 1.8 outline | Agent position |
 
 ## Finished-run screen
 

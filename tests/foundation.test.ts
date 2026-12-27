@@ -72,11 +72,12 @@ test('captured pages carry the content that the evidence points to', () => {
 })
 
 test('every custom property used in the interface exists', () => {
-  const css = tokenCSS(tokens)
+  // A component can also set one for another, such as the preview hiding the cursor's word.
+  const css = [tokenCSS(tokens), ...globSync('src/**/*.css').map(file => readFileSync(file, 'utf8'))].join('\n')
   for (const file of globSync('src/**/*.{css,tsx}')) {
     const source = readFileSync(file, 'utf8')
     const used = Array.from(source.matchAll(/var\((--[\w-]+)/g), match => match[1]!)
-    const missing = used.filter(key => !css.includes(key + ':') && !source.includes(key + ':') && !source.includes("'" + key + "'"))
+    const missing = used.filter(key => !css.includes(key + ':') && !source.includes("'" + key + "'"))
     expect(missing, file).toEqual([])
   }
 })
@@ -90,7 +91,7 @@ test('replay cannot cross steps, and reset only retains the failure position', (
   expect(resetReplay('Evidence', playing)).toEqual({ phase: 'initial' })
   expect(resetReplay('Failed Attempts', playing)).toEqual({ phase: 'paused', index: 0 })
   expect(tokens.motion.timer['replay-step'].$value).toEqual({ value: 1500, unit: 'ms' })
-  expect(run.steps[1]?.actions.map(a => a.liveMs)).toEqual([850, 750])
+  expect(run.steps[1]?.actions.map(a => a.liveMs)).toEqual([750, 850])
   expect(run.steps[12]?.actions.map(a => a.liveMs)).toEqual([1300, 2200])
 })
 

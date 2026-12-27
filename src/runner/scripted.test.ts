@@ -47,7 +47,7 @@ test('the full recording emits each event at its start time', async () => {
     step.actions.forEach((action, index) => {
       expected.push({ type: 'action', stepId: step.id, index, action })
       starts.push(time)
-      if (step.id >= 2 && step.id <= 8) time += index === 0 ? 850 : 750
+      if (step.id >= 2 && step.id <= 8) time += index === 0 ? 750 : 850
       else time += action.frame.kind === 'result' ? 2200 : 1300
     })
     expected.push({ type: 'step-complete', step })

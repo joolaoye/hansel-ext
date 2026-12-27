@@ -247,14 +247,17 @@ test('replay stays in one step, and exploring pauses it until Reset', async ({ o
   await expect(status(page)).toHaveText('Opened the article')
   await page.clock.runFor(20_000)
   await expect(status(page)).toHaveText('Read the access options')
-  // The cursor rests between the two options, so neither looks tried.
+  // The cursor's tip rests between the two options, so neither looks tried.
+  await expect(viewer(page).locator('[data-agent-cursor]')).toHaveText('Reading')
+  await expect(viewer(page).locator('[data-clicked]')).toHaveCount(0)
   await settle(page)
   const [left, arrow, right] = await Promise.all([
-    viewer(page).getByRole('button', { name: 'Download PDF' }), viewer(page).locator('img[src*="agent-cursor"]'),
+    viewer(page).getByRole('button', { name: 'Download PDF' }), viewer(page).locator('[data-agent-cursor] img'),
     viewer(page).getByRole('button', { name: 'Access through your organization' })
   ].map(async item => (await item.boundingBox())!))
-  expect(arrow!.x + 3).toBeGreaterThanOrEqual(left!.x + left!.width)
-  expect(arrow!.x + 18).toBeLessThanOrEqual(right!.x)
+  const tip = arrow!.x + 4
+  expect(tip).toBeGreaterThanOrEqual(left!.x + left!.width)
+  expect(tip).toBeLessThanOrEqual(right!.x)
   await expect(viewer(page).locator('[aria-current=step]')).toContainText('Find the eighth paper')
 
   await button(page, 'Access through your organization').click()
@@ -270,6 +273,8 @@ test('replay stays in one step, and exploring pauses it until Reset', async ({ o
   await expect(viewer(page).getByText('Recorded result')).toBeVisible()
   await button(page, 'Replay actions').click()
   const paused = await status(page).innerText()
+  await expect(viewer(page).locator('[data-agent-cursor]')).toHaveText('Clicking')
+  await expect(viewer(page).locator('[data-clicked]')).toHaveText('Download PDF')
   await viewer(page).getByRole('button', { name: 'Download PDF' }).click()
   await page.clock.runFor(10_000)
   await expect(viewer(page).getByText('Your exploration')).toBeVisible()
