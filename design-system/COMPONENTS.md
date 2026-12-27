@@ -14,7 +14,7 @@ The number after each component name is its Figma node ID. Color tokens are writ
 | No hover change | Send, Stop, citation, tab |
 | Disclosure arrow | Points right when closed and down when open, everywhere |
 | Failure | The word "Failed" or "failed attempt" in `text.error`, weight 500 |
-| Long text | Sidebar labels, addresses, tab names, the quoted reply and file names in the composer stay on one line and end with an ellipsis. Composer text and sent messages wrap |
+| Long text | Sidebar labels, addresses, tab names and the quoted reply stay on one line and end with an ellipsis. File names are cut in the middle, so the end stays. Composer text and sent messages wrap |
 
 ## Controls
 
@@ -115,7 +115,7 @@ Variants: recents, results, no match.
 | Component | Look | Variants and options |
 |---|---|---|
 | Greeting `7:3` | `greeting`, centered, 28px above the composer | Text |
-| User message `7:7` | `surface.selected` fill, `text.on-user-message` in `body`, padding 11/18px, `radius.message` | Optional quote above the text: `caption-quote`, `text.quote`, 5px gap. Optional file names above that, in `caption`, `text.quote`, each with a 14px file icon |
+| User message `7:7` | `surface.selected` fill, `text.on-user-message` in `body`, padding 11/18px, `radius.message` | Optional quote above the text: `caption-quote`, `text.quote`, 5px gap. Optional file cards above the bubble, aligned right, 8px gap |
 | Assistant message `7:21` | No container, `assistant-message` | Plain; with a citation 4px after each claim |
 | Response actions `7:53` | Two 32px icon buttons, 2px apart | Copy: default, copied (check icon, "Copied"), failed (copy icon, "Couldn’t copy") |
 | Thinking status `7:58` | Spinner and "Thinking" in `body`, `text.muted`, 9px gap, at least 38px tall | None |
@@ -125,13 +125,20 @@ Variants: recents, results, no match.
 ### Composer `7:220`
 
 - White fill, 1px `border.composer` outline, `radius.composer`, `shadow.composer`.
-- The input row is at least 54px tall, with 9px side padding and 6px gaps: Attach, input, then Send or Stop. The input grows to eight lines and the buttons stay on the last one.
+- The input row is at least 54px tall, with 9px side padding and 6px gaps: Attach, input, then Send or Stop.
+- With files, or text too long for one line, the input takes the full width and the buttons move to a row below it. The input grows to eight lines, then scrolls.
 - Input text is `body`: `text.default` when typed, `text.placeholder` when empty.
 - The placeholder is "Describe a task" on a new chat and "Ask a follow-up" in a chat.
 - The maximum width is 680px on a new chat and 888px in a chat.
-- An optional reply reference sits above the input row, 9px from the top and sides. Files to send come after it, in the same style, up to 260px wide each. Files are not in Figma yet.
+- An optional reply reference sits above the input row, 9px from the top and sides. File cards come after it, 12px from the top and sides.
 
-Variants: Send or Stop, placeholder or typed text. Focus shows only the text cursor.
+Variants: Send or Stop, placeholder or typed text, one row or stacked. Focus shows only the text cursor. The stacked layout is not in Figma yet.
+
+### File card
+
+260px wide, `surface.muted` fill, `radius.card`, padding 8/18/8/8px, 10px gap. A 38px white tile with a 1px `border.divider` outline and `radius.control` holds a 16px icon. Beside it are the name in `caption-strong` and the type and size in `micro`, `text.muted`, such as "PDF · 1.1 MB". It is not in Figma yet.
+
+In the composer, Remove is a 24px round button on the top right corner. It shows on hover and on keyboard focus.
 
 The border has 1.36:1 contrast on white, so do not rely on it alone to show the input.
 
@@ -286,7 +293,7 @@ Use [Lucide](https://lucide.dev/icons) for every interface icon, from the `lucid
 | arrow-up | 16 | 1.25 | Send |
 | maximize-2 (expand) | 16 | 1.25 | Enlarge |
 | globe, arrow-left, reply (reply-small) | 14 | 1.25 | Browser tab, Back button, reply reference |
-| file | 14 | 1.25 | Attached files. Not in Figma yet |
+| file-text, file-image, file-archive | 16 | 1.25 | File cards, in `text.secondary`. Not in Figma yet |
 | chevron-right, chevron-down | 12 | 1.5 | Closed and open disclosures |
 | chevron-left, chevron-right | 16 | 1.25 | Previous, Next |
 | x (close) | 16 | 1.25 | Hide panel, in `text.secondary`, and Close search |

@@ -10,16 +10,25 @@
 }
 .composer[data-new] { max-width: var(--size-composer-max-width-new); }
 .row {
-  display: flex;
-  /* The buttons stay on the last line as the text grows. */
-  align-items: flex-end;
-  gap: var(--space-6);
+  /* Everything in a row but the text: two 38px buttons, two gaps, and the padding. A little is spare. */
+  --beside: 114px;
+  display: grid;
+  grid-template: 'attach input action' auto / auto minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: var(--space-6);
   min-height: var(--size-composer-row-min-height);
   padding: calc((var(--size-composer-row-min-height) - var(--size-control-lg)) / 2) var(--space-9);
 }
+.row[data-stacked] {
+  grid-template: 'input input input' auto 'attach . action' auto / auto minmax(0, 1fr) auto;
+  row-gap: var(--space-4);
+}
+.attach { grid-area: attach; }
+.row > :last-child { grid-area: action; }
 /* No focus outline. The text cursor shows where typing goes. */
 .row textarea {
-  flex: 1;
+  grid-area: input;
+  width: 100%;
   min-width: 0;
   /* Grows with the text, then scrolls after eight lines. */
   field-sizing: content;
@@ -32,6 +41,8 @@
   overflow-wrap: anywhere;
   resize: none;
 }
+/* Lines the text up with the plus sign below it. */
+.row[data-stacked] textarea { padding-inline: var(--space-11); }
 .row textarea::placeholder { color: var(--color-semantic-text-placeholder); opacity: 1; }
 .action {
   display: grid;
@@ -49,19 +60,9 @@
   color: var(--color-semantic-text-muted);
   cursor: default;
 }
-.files {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-6);
-  max-height: 25vh;
-  margin: 0;
-  padding: var(--space-9) var(--space-9) 0;
-  overflow-y: auto;
-  list-style: none;
-}
-.file { max-width: min(100%, 260px); }
-.reply { margin: var(--space-9) var(--space-9) 0; }
-.reply, .file {
+.composer .files { padding: var(--space-12) var(--space-12) 0; }
+.reply {
+  margin: var(--space-9) var(--space-9) 0;
   display: flex;
   align-items: center;
   gap: var(--space-9);
@@ -71,7 +72,7 @@
   color: var(--color-semantic-text-secondary);
   font: var(--typography-caption);
 }
-.reply span, .file span {
+.reply span {
   flex: 1;
   min-width: 0;
   overflow: hidden;

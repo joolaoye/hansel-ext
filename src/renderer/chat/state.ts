@@ -1,4 +1,5 @@
 import type { RunEvent } from '../../shared/run'
+import type { Attachment } from './files'
 import { isWorking, newTurn, reduceTurn, type Turn } from './turn'
 
 export interface ChatState {
@@ -6,8 +7,8 @@ export interface ChatState {
   readonly draft: string
   /** The response being replied to. */
   readonly reply: string | null
-  /** Names of the files to send with the draft. The files themselves are never read. */
-  readonly files: readonly string[]
+  /** Waiting to go out with the draft. */
+  readonly files: readonly Attachment[]
   /** Whether the person wants the live panel. It only shows while the browser runs. */
   readonly panel: boolean
 }
@@ -18,7 +19,7 @@ export type ChatAction =
   | { readonly type: 'event'; readonly id: number; readonly event: RunEvent }
   | { readonly type: 'folded'; readonly id: number }
   | { readonly type: 'reply'; readonly text: string | null }
-  | { readonly type: 'attach'; readonly names: readonly string[] }
+  | { readonly type: 'attach'; readonly files: readonly Attachment[] }
   | { readonly type: 'detach'; readonly index: number }
   | { readonly type: 'toggle-panel' }
 
@@ -49,7 +50,7 @@ export function reduceChat(state: ChatState, action: ChatAction): ChatState {
     case 'folded': return updateTurn(state, action.id, turn =>
       turn.phase === 'folding' ? { ...turn, phase: 'done' } : turn)
     case 'reply': return { ...state, reply: action.text }
-    case 'attach': return { ...state, files: [...state.files, ...action.names] }
+    case 'attach': return { ...state, files: [...state.files, ...action.files] }
     case 'detach': return { ...state, files: state.files.filter((_, index) => index !== action.index) }
     case 'toggle-panel': return state.turns.at(-1)?.phase === 'running' ? { ...state, panel: !state.panel } : state
   }

@@ -106,8 +106,8 @@ export function Conversation(props: ConversationProps) {
           <Composer inputRef={input} inChat={inChat} working={working} draft={draft} reply={reply}
             files={files}
             onDraft={text => dispatch({ type: 'draft', text })} onSend={send} onStop={stop}
-            onAttach={names => {
-              dispatch({ type: 'attach', names })
+            onAttach={files => {
+              dispatch({ type: 'attach', files })
               input.current?.focus()
             }}
             onDetach={index => {

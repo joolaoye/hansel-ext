@@ -1,4 +1,5 @@
 import type { Job, RecordedAction, RunEvent, RunRecord, StepRecord } from '../../shared/run'
+import type { Attachment } from './files'
 
 export interface LiveStep {
   readonly id: number
@@ -27,8 +28,7 @@ export interface Turn {
   readonly id: number
   readonly text: string
   readonly quote: string | null
-  /** Names of the files sent with the message. */
-  readonly files: readonly string[]
+  readonly files: readonly Attachment[]
   readonly phase: Phase
   readonly acknowledgment: string | null
   readonly steps: readonly LiveStep[]
@@ -37,7 +37,7 @@ export interface Turn {
 }
 
 export function newTurn(
-  id: number, text: string, phase: Phase, quote: string | null = null, files: readonly string[] = []
+  id: number, text: string, phase: Phase, quote: string | null = null, files: readonly Attachment[] = []
 ): Turn {
   return { id, text, quote, files, phase, acknowledgment: null, steps: [], live: null, run: null }
 }

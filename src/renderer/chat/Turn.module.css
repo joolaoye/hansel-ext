@@ -22,17 +22,11 @@
   font: var(--typography-caption-quote);
 }
 .prompt .text { white-space: pre-wrap; }
-.files {
-  display: grid;
-  gap: var(--space-4);
-  margin: 0 0 var(--space-6);
-  padding: 0;
-  color: var(--color-semantic-text-quote);
-  font: var(--typography-caption);
-  list-style: none;
+.turn .files {
+  justify-content: flex-end;
+  margin-bottom: var(--space-8);
+  animation: rise var(--motion-transition-message-rise);
 }
-.files li { display: flex; align-items: center; gap: var(--space-6); }
-.files span { min-width: 0; }
 .turn .acknowledgment {
   margin-top: var(--space-38);
   font: var(--typography-assistant-message);
@@ -54,7 +48,7 @@
 .summary { margin-top: var(--space-10); }
 .card { padding-top: var(--space-8); animation: appear var(--motion-transition-fade-in); }
 .turn .note { margin-top: var(--space-10); color: var(--color-semantic-text-muted); font: var(--typography-ui); }
-.prompt ~ .note:nth-child(2) { margin-top: var(--space-38); }
+.turn .prompt + .note { margin-top: var(--space-38); }
 
 .response {
   display: flex;

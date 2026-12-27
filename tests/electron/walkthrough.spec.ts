@@ -200,8 +200,21 @@ test('the composer grows with its text, and only Enter alone sends', async ({ op
   await input.focus()
   await page.keyboard.type('Save the eight papers')
   const one = await height()
+  const stacked = async () => {
+    const [text, attach] = [(await input.boundingBox())!, (await button(page, 'Attach').boundingBox())!]
+    return attach.y >= text.y + text.height
+  }
+  expect(await stacked()).toBe(false)
+  // A line too long for the space beside the buttons moves them below, and back.
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.keyboard.type(' on my beaver dam reading list to Drive')
+  await expect.poll(stacked).toBe(true)
+  await page.setViewportSize({ width: 1440, height: 1080 })
+  await expect.poll(stacked).toBe(false)
+  await input.fill('Save the eight papers')
   await page.keyboard.press('Shift+Enter')
   await page.keyboard.type('on my list')
+  await expect.poll(stacked).toBe(true)
   expect(await height()).toBe(one + 21)
   for (let i = 0; i < 20; i++) await page.keyboard.press('Shift+Enter')
   expect(await height()).toBe(one + 7 * 21)
@@ -213,6 +226,7 @@ test('the composer grows with its text, and only Enter alone sends', async ({ op
   await page.keyboard.press('Enter')
   await expect(input).toHaveValue('')
   expect(await height()).toBe(one)
+  expect((await composer.boundingBox())!.height).toBe(56)
   const message = page.getByRole('region', { name: 'Conversation' }).getByText('Save the eight papers')
   expect(await message.innerText()).toBe('Save the eight papers\non my list')
   await page.clock.runFor(32_000)
@@ -233,8 +247,21 @@ test('Attach picks files, which go out with the message', async ({ open }) => {
   const waiting = page.getByRole('list', { name: 'Files to send' }).getByRole('listitem')
   await expect(waiting).toHaveCount(2)
   await expect(button(page, 'Send')).toHaveAttribute('aria-disabled', 'true')
-  await button(page, 'Remove Reading list.pdf').click()
-  await expect(waiting).toHaveText([long])
+  const [card, composer] = [(await waiting.first().boundingBox())!, (await page.locator('footer > div').last().boundingBox())!]
+  expect([card.x - composer.x, card.y - composer.y]).toEqual([13, 13])
+  // Hidden until the pointer or the keyboard reaches it.
+  const remove = button(page, 'Remove Reading list.pdf')
+  await expect(remove).toHaveCSS('opacity', '0')
+  await waiting.first().hover()
+  await expect(remove).toHaveCSS('opacity', '1')
+  await page.mouse.move(0, 0)
+  await button(page, 'Attach').focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Shift+Tab')
+  await expect(remove).toBeFocused()
+  await expect(remove).toHaveCSS('opacity', '1')
+  await page.keyboard.press('Enter')
+  await expect(waiting).toHaveText([long + 'PDF · 1 byte'])
   await expect(page.getByRole('textbox')).toBeFocused()
   // The same file can come back.
   await pick('Reading list.pdf')
@@ -245,7 +272,7 @@ test('Attach picks files, which go out with the message', async ({ open }) => {
 
   await send(page)
   await expect(waiting).toHaveCount(0)
-  await expect(page.getByRole('list', { name: 'Attached files' }).getByRole('listitem')).toHaveText([long, 'Reading list.pdf'])
+  await expect(page.getByRole('list', { name: 'Attached files' }).getByRole('listitem')).toHaveText([long + 'PDF · 1 byte', 'Reading list.pdfPDF · 1 byte'])
   await page.clock.runFor(32_000)
   await expect(summary(page)).toBeVisible()
 })

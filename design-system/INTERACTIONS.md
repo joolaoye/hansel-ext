@@ -27,7 +27,7 @@ The run is scripted. Any text starts the same run, and the typed text becomes th
 | Enter while the agent works | Sends nothing. The draft is kept |
 | Enter or Send during folding | Sends nothing. The draft is kept until folding finishes |
 | Shift+Enter | Adds a line. The input grows to eight lines, or a quarter of the window, then scrolls |
-| Attach | Opens the file picker. Chosen files appear above the input, each with a Remove button, and focus returns to the input |
+| Attach | Opens the file picker. Chosen files appear as cards above the input, each with a Remove button, and focus returns to the input |
 | Enter while composing text with an input method | Does not send |
 | Escape while replying | Removes the reply reference |
 | Stop | Stops the run. Focus returns to the input |
@@ -188,7 +188,7 @@ At every width the conversation scrolls and the composer stays in view.
 
 ## Prototype scope
 
-Attach shows file names in the composer and the sent message. The files are never opened, and the scripted run ignores them. A message still needs text. At 900px and below the sidebar stays hidden, so New chat and Search need their shortcuts. Keep the existing follow-up note. No narrow reference screens are available.
+Attach shows each file’s name, type and size in the composer and above the sent message. The files are never opened, and the scripted run ignores them. A message still needs text. At 900px and below the sidebar stays hidden, so New chat and Search need their shortcuts. Keep the existing follow-up note. No narrow reference screens are available.
 
 Defer the following until a later design review.
 

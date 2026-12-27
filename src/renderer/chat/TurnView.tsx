@@ -1,12 +1,11 @@
-import { File } from 'lucide-react'
 import { useState, type ReactNode, type Ref } from 'react'
 import { counts, type Citation, type RunRecord } from '../../shared/run'
 import type { PageView } from '../contracts'
-import { Icon } from '../foundation/Icon'
 import { PreviewCard } from '../live/PreviewCard'
 import { activityRows } from './activity'
 import { ActivityTrace } from './ActivityTrace'
 import { DisclosureTrigger, Spinner } from './Disclosure'
+import { FileCards } from './FileCards'
 import { Fold } from './Fold'
 import { ResponseActions } from './ResponseActions'
 import styles from './Turn.module.css'
@@ -37,12 +36,8 @@ export function TurnView({ turn, ...context }: TurnContext & { turn: Turn }) {
   const browsing = phase === 'opening' || phase === 'running' || phase === 'folding'
   return (
     <div className={styles.turn}>
+      {files.length > 0 && <FileCards files={files} label="Attached files" className={styles.files} />}
       <div className={styles.prompt}>
-        {files.length > 0 && (
-          <ul className={styles.files} aria-label="Attached files">
-            {files.map((name, index) => <li key={index}><Icon icon={File} size={14} /><span>{name}</span></li>)}
-          </ul>
-        )}
         {quote !== null && <p className={styles.quote}>Replying to “{quote}”</p>}
         <p className={styles.text}>{text}</p>
       </div>
