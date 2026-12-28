@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useReducer, useState } from 'react'
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from 'react'
 import { initialViewer, type ViewerAction, type ViewerState } from '../shared/replay'
 import type { RunRecord, RunSource } from '../shared/run'
 import type { Tab } from '../shared/study'
@@ -12,6 +12,7 @@ import type { ConversationProps } from './contracts'
 import { RecordedPage } from './recorded-pages/RecordedPage'
 import { reduceViewer } from './viewer/reduce'
 import { RunCard } from './viewer/RunCard'
+import { RunPanel } from './viewer/RunPanel'
 
 type Session = { readonly run: RunRecord; readonly viewer: ViewerState } | null
 type SessionAction = ViewerAction | { readonly type: 'run'; readonly run: RunRecord }
@@ -22,12 +23,13 @@ function reduceSession(session: Session, action: SessionAction): Session {
 }
 
 type ChatProps = Omit<ConversationProps,
-  'PageView' | 'viewerOpen' | 'onToggleViewer' | 'onCitation' | 'onRun' | 'renderRunCard'>
+  'PageView' | 'viewerOpen' | 'onToggleViewer' | 'onCitation' | 'onRun' | 'renderRunCard' | 'runPanel'>
 
 /** A conversation with its own run card, which stays as it was while another chat is open. */
 function Chat({ tabs, ...conversation }: ChatProps & { tabs: readonly Tab[] }) {
   const { hidden } = conversation
   const [session, dispatch] = useReducer(reduceSession, null)
+  const panelToggle = useRef<HTMLButtonElement>(null)
   useEffect(() => { if (hidden) dispatch({ type: 'pause' }) }, [hidden])
   return (
     <Conversation {...conversation} PageView={RecordedPage}
@@ -36,7 +38,14 @@ function Chat({ tabs, ...conversation }: ChatProps & { tabs: readonly Tab[] }) {
       onCitation={citation => dispatch({ type: 'follow', ...citation })}
       onRun={run => dispatch({ type: 'run', run })}
       renderRunCard={() => session && (
-        <RunCard run={session.run} tabs={tabs} state={session.viewer} dispatch={dispatch} PageView={RecordedPage} />
+        <RunCard run={session.run} tabs={tabs} state={session.viewer} dispatch={dispatch} PageView={RecordedPage}
+          panelToggle={panelToggle} />
+      )}
+      runPanel={session && (
+        <RunPanel run={session.run} state={session.viewer} dispatch={dispatch} PageView={RecordedPage} onHide={() => {
+          dispatch({ type: 'toggle-panel' })
+          panelToggle.current?.focus({ preventScroll: true })
+        }} />
       )} />
   )
 }
@@ -51,8 +60,6 @@ export function App({ source, tabs }: { source: RunSource; tabs: readonly Tab[] 
     ? [{ id, title: source.title(state.turns[0].text), messages: messages(state) }] : [])
 
   const onShortcut = useEffectEvent((event: KeyboardEvent) => {
-    // An enlarged page covers the app.
-    if (document.getElementById('root')!.inert) return
     if (isShortcut(event, 'K')) setSearching(true)
     else if (isShortcut(event, 'N')) {
       setSearching(false)

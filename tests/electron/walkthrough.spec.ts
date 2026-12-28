@@ -105,6 +105,16 @@ test('both versions show the same run, and only the extension adds a tab', async
       text[condition].push(await viewer(page).innerText())
       shots[condition].push(await viewer(page).screenshot({ path: info.outputPath(condition + '-' + shots[condition].length + '.png'), scale: 'css' }))
     }
+    await button(page, 'Show panel').click()
+    const panel = page.getByRole('region', { name: 'Recorded page' })
+    for (const step of ['Open the reading list', 'Check the Drive folder', 'Find the eighth paper']) {
+      await button(page, new RegExp(step)).click()
+      await settle(page)
+      text[condition].push(await panel.innerText(), await viewer(page).innerText())
+      shots[condition].push(await panel.screenshot({ path: info.outputPath(condition + '-' + shots[condition].length + '.png'), scale: 'css' }))
+    }
+    await button(page, 'Hide panel').first().click()
+    await settle(page)
     await tab(page, 'All Steps').click()
     const rows = viewer(page).locator('[aria-expanded]')
     await expect(rows).toHaveCount(14)
@@ -148,6 +158,7 @@ test('Stop keeps the partial trace and never shows the rest of the run', async (
   await button(page, 'Using browser').click()
   await page.clock.runFor(10_000)
   await expect(page.getByRole('region', { name: 'Live browser' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Live browser' }).getByText(/^Step/)).toHaveCount(0)
   const trace = page.locator('[aria-live=polite]').last()
   const before = (await trace.innerText()).match(/\d of 8 saved/)?.[0]
   expect(before).toBeTruthy()
@@ -544,7 +555,7 @@ test('replay stays in one step, and exploring pauses it until Reset', async ({ o
   await expect(viewer(page).locator('[aria-expanded]')).toHaveCount(14)
 })
 
-test('the enlarged page and the tabs work from the keyboard', async ({ open }) => {
+test('the tabs work from the keyboard', async ({ open }) => {
   const { page } = await open('extension')
   await finish(page)
   await summary(page).click()
@@ -555,16 +566,75 @@ test('the enlarged page and the tabs work from the keyboard', async ({ open }) =
   await expect(tab(page, 'All Steps')).toHaveAttribute('aria-selected', 'true')
   await page.keyboard.press('ArrowRight')
   await expect(tab(page, 'Evidence')).toBeFocused()
+})
 
-  await button(page, 'Enlarge page').click()
-  const dialog = page.getByRole('dialog')
-  await expect(button(page, 'Back to step 1')).toBeFocused()
-  for (let i = 0; i < 12; i++) {
-    await page.keyboard.press('Tab')
-    expect(await dialog.evaluate(element => element.contains(document.activeElement))).toBe(true)
-  }
-  await page.keyboard.press('Escape')
-  await expect(button(page, 'Enlarge page')).toBeFocused()
+for (const condition of conditions) test(condition + ': the page moves to the side panel and back, with its replay and exploration', async ({ open }) => {
+  const { page } = await open(condition)
+  await page.setViewportSize({ width: 1283, height: 805 })
+  await finish(page)
+  const panel = page.getByRole('region', { name: 'Recorded page' })
+  const inPanel = (name: string) => panel.getByRole('button', { name })
+  await summary(page).click()
+  await button(page, /Find the eighth paper/).click()
+  await expect(viewer(page).getByText('Agent’s view')).toBeVisible()
+
+  // From the keyboard, the focus stays on the control, which now hides the panel.
+  const toggle = viewer(page).getByRole('button', { name: /(Show|Hide) panel/ })
+  await toggle.focus()
+  await page.keyboard.press('Enter')
+  await settle(page)
+  await expect(toggle).toHaveText('Hide panel')
+  await expect(toggle).toBeFocused()
+  await expect(toggle).toBeInViewport({ ratio: 1 })
+  await expect(button(page, 'Citation 2')).toBeInViewport({ ratio: 1 })
+  // The page is shown once, and nothing in the header repeats the step.
+  await expect(button(page, 'Access through your organization')).toHaveCount(1)
+  await expect(inPanel('Access through your organization')).toBeInViewport({ ratio: 1 })
+  await expect(panel.getByText(/Agent’s view|step 12/i)).toHaveCount(0)
+  await expect(panel.getByText('smallcatchments.example/14/3/slow-water')).toBeVisible()
+  const tabs = await page.getByRole('tab').evaluateAll(all => all.map(item => item.getBoundingClientRect().top))
+  expect(new Set(tabs).size).toBe(1)
+
+  await inPanel('Replay actions').click()
+  await inPanel('Pause').click()
+  await inPanel('Next action').click()
+  await expect(panel.getByRole('status').last()).toHaveText('Opened the article')
+  // The bar changes in place, so the page above it stays still. Only the bar names the exploration.
+  const bar = panel.getByRole('status').locator('..')
+  const before = await bar.boundingBox()
+  await inPanel('References').click()
+  await expect(panel.getByText('Your exploration')).toHaveCount(1)
+  await expect(panel.getByRole('status')).toHaveText('Your exploration The recorded run is unchanged.')
+  expect(await bar.boundingBox()).toEqual(before)
+
+  await inPanel('Hide panel').click()
+  await expect(toggle).toBeFocused()
+  await settle(page)
+  await expect(panel).toHaveCount(0)
+  await expect(viewer(page).getByText('Your exploration')).toBeVisible()
+  await expect(viewer(page).getByText('Dam Density and Spring Flood Peaks')).toBeVisible()
+  // All of the header opens the panel.
+  await viewer(page).getByText('Small Catchments').first().click({ force: true })
+  await expect(panel.getByText('Your exploration')).toBeVisible()
+  await inPanel('Reset to agent’s view').click()
+  await expect(panel.getByRole('status').last()).toHaveText('3 actions recorded')
+  await expect(inPanel('Replay actions')).toBeFocused()
+  await expect(panel.getByText('Your exploration')).toHaveCount(0)
+
+  // Steps change the page in the panel. All Steps has no page, so the panel waits.
+  await button(page, /Check the Drive folder/).click()
+  await expect(panel.getByText(/^drive\.example/)).toBeVisible()
+  await button(page, 'Citation 2').click()
+  await settle(page)
+  await expect(panel).toHaveCount(0)
+  await button(page, 'View the page before it, step 12').click()
+  await settle(page)
+  await expect(inPanel('Access through your organization')).toBeVisible()
+  await toggle.click()
+  await settle(page)
+  await viewer(page).getByRole('button', { name: 'References' }).click()
+  await button(page, 'Reset to agent’s view').click()
+  await expect(toggle).toHaveText('Show panel')
 })
 
 test('Copy works, and no other permission is granted', async ({ open }) => {
@@ -726,12 +796,19 @@ test('keyboard focus is always outlined and never clipped', async ({ open }) => 
   await finish(page)
   await summary(page).click()
   await settle(page)
-  for (const name of ['Evidence', 'Failed Attempts', 'All Steps']) {
+  // The side panel comes after the composer.
+  for (const [name, key, fewest] of [['Evidence', 'Shift+Tab', 10], ['Failed Attempts', 'Shift+Tab', 10], ['All Steps', 'Shift+Tab', 10],
+    ['Evidence', 'Tab', 8]] as const) {
     await tab(page, name).click()
+    if (key === 'Tab') {
+      await button(page, 'Show panel').click()
+      await button(page, /Find the eighth paper/).click()
+      await settle(page)
+    }
     await page.getByRole('textbox').focus()
     const seen = new Set<string>()
     for (let i = 0; i < 40; i++) {
-      await page.keyboard.press('Shift+Tab')
+      await page.keyboard.press(key)
       const focus = await page.evaluate(() => {
         const element = document.activeElement!
         const box = element.getBoundingClientRect()
@@ -751,7 +828,7 @@ test('keyboard focus is always outlined and never clipped', async ({ open }) => 
       seen.add(focus.name)
       expect(focus, name).toMatchObject({ outline: 'solid 2px', clipped: false })
     }
-    expect(seen.size, name).toBeGreaterThan(10)
+    expect(seen.size, name).toBeGreaterThan(fewest)
   }
 })
 
@@ -783,4 +860,11 @@ for (const condition of conditions) test(condition + ': narrow windows keep ever
     await tab(page, name).click()
     await check(name)
   }
+  await tab(page, 'Evidence').click()
+  await button(page, /Find the eighth paper/).click()
+  await button(page, 'Show panel').click()
+  await button(page, 'References').click()
+  await check('side panel')
+  await expect(page.getByText('Your exploration')).toBeInViewport({ ratio: 1 })
+  await expect(button(page, 'Reset to agent’s view')).toBeInViewport({ ratio: 1 })
 })

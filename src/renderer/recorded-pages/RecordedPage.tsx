@@ -155,7 +155,7 @@ function Article({ page, mark, use, controls }: {
   )
 }
 
-export function RecordedPage({ frame, live, highlights, cursor, controls, onControl, enlarged }: PageViewProps) {
+export function RecordedPage({ frame, live, highlights, cursor, controls, onControl }: PageViewProps) {
   const scroller = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLDivElement>(null)
   const [spot, setSpot] = useState<Spot | null>(null)
@@ -184,7 +184,7 @@ export function RecordedPage({ frame, live, highlights, cursor, controls, onCont
     else if (target.bottom > view.scrollTop + view.clientHeight) {
       view.scrollTop = Math.min(target.bottom - view.clientHeight + 24, target.top)
     }
-  }, [place, enlarged])
+  }, [place])
 
   useEffect(() => {
     const observer = new ResizeObserver(() => { place() })
@@ -202,8 +202,7 @@ export function RecordedPage({ frame, live, highlights, cursor, controls, onCont
     : { tabIndex: -1 }
 
   return (
-    <div ref={scroller} className={styles.scroller} data-enlarged={enlarged || undefined}
-      data-usable={(onControl && !live) || undefined}
+    <div ref={scroller} className={styles.scroller} data-usable={(onControl && !live) || undefined}
       role="region" aria-label={page?.title ?? 'Recorded result'} tabIndex={0}>
       <div ref={canvas} className={styles.canvas} data-travels={spot?.travels || undefined}>
         {frame.kind === 'result' && (live ? (

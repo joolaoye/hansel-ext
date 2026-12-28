@@ -34,14 +34,14 @@ The run is scripted. Any text starts the same run, and the typed text becomes th
 
 The input is never disabled. The composer stays in place while the conversation scrolls.
 
-## Activity and live panel
+## Activity and side panel
 
 - The activity trace is closed by default. Only the person opens it.
 - Rows appear as each job begins. The active job is in the present tense and medium weight. Settled jobs are in the past tense and regular weight.
 - Steps 10 to 12 share the row "Found the eighth paper". A failed row shows no detail until the response arrives, then "Download the PDF", "Failed" and "Access denied".
 - A stopped row keeps the present tense in regular weight, such as "Saving papers to Drive, 4 of 8 saved".
 - The conversation follows new content only while it is within 48px of the bottom. Opening the trace or one of its rows stops this, so the reading position holds.
-- The preview footer hides or shows the live panel. The panel also has a close button. Hiding the panel enlarges the preview.
+- The preview footer hides or shows the side panel. The panel also has a close button. Hiding the panel enlarges the preview.
 - The preview footer is disabled while the browser opens.
 - Live pages can be watched but not used.
 - The panel opens again at the start of each run.
@@ -105,16 +105,19 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 
 ### Exploration
 
-- Using a control on a recorded page pauses playback and starts an exploration. The frame becomes dashed, the badge reads "Your exploration", a reset button appears, and a note replaces the replay controls.
-- "Reset to agent’s view" discards the exploration. Evidence returns to the step’s final recorded page and highlights. Failed Attempts returns to the exact paused action. Neither changes the recording.
+- Using a control on a recorded page pauses playback and starts an exploration. In the bar under the page, "Your exploration" and "Reset to agent’s view" take the place of the replay controls. The frame in the card becomes dashed.
+- "Reset to agent’s view" discards the exploration. Evidence returns to the step’s final recorded page and highlights. Failed Attempts returns to the exact paused action. Neither changes the recording. The focus moves to the replay button.
 - The article’s Download PDF, organization and tab controls can be used. Links on the other recorded pages are shown but do nothing.
 - Download PDF and choosing an organization both end in a notice, because the viewer is not connected to a real site.
 
-### Enlarged page
+### Side panel
 
-- Enlarge opens the page over the whole app and moves focus to "Back to step 12" (or the current step).
-- Keep the same selected step. Tab and Shift+Tab stay within the enlarged viewer. Show the keyboard focus outline on the scrollable page without clipping it.
-- Back or Escape closes it. Focus returns to Enlarge.
+- "Show panel" moves the page and the bar under it to the side panel. The card keeps the steps and "Hide panel", so the page is never shown twice.
+- The replay position, exploration and Reset carry over both ways.
+- Selecting a step, or following a link to one, changes the page in the panel.
+- The panel stays open between Evidence and Failed Attempts. It slides away in All Steps, which has no page, and while the card is collapsed. It comes back afterwards.
+- Show panel and Hide panel are the same button, so it keeps the focus. The panel’s close button returns the focus to it.
+- Opening or closing the panel keeps the card in view. When there is room, the answer below it stays in view too.
 
 ## Chats
 
@@ -130,7 +133,7 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 - With no match it says No chats match “invoice”.
 - Up and Down move through the list and wrap. Hover moves the same highlight. Enter or a click opens the chat and focuses its composer.
 - Escape, ⌘K, the close button or a click outside closes it. Focus returns to where it was.
-- Shortcuts use Ctrl outside macOS. They do nothing while a page is enlarged.
+- Shortcuts use Ctrl outside macOS.
 
 ## Copy and Reply
 
@@ -139,7 +142,7 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 
 ## Hover and focus
 
-- Hover fills icon buttons, sidebar items, the Back button, the replay button and the preview footer with `surface.muted`. Disclosure triggers and trace rows only darken their text. Text buttons darken their underline.
+- Hover fills icon buttons, sidebar items, the replay button, the preview footer and the page viewer header with `surface.muted`. Disclosure triggers and trace rows only darken their text. Text buttons darken their underline.
 - An unselected timeline step darkens its title. Send, Stop, tabs and citations do not change on hover.
 - Copy, Reply and Stop show a tooltip on hover and on keyboard focus.
 - Every control shows the 2px outline on keyboard focus, except the composer and search inputs. Their text cursor shows the focus.
@@ -154,7 +157,7 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 | Run card, thinking, working block and loaded page fade in | `fade-in` | 220ms | `ease-out` | None |
 | Disclosure or trace row opens or closes. A link opens it at once | `fold` | 300ms | `standard` | Instant |
 | User message rises 12px and fades in | `message-rise` | 300ms | `standard` | None |
-| Live panel, composer width, preview size, new-chat space | `panel` | 420ms | `standard` | Instant |
+| Side panel, composer width, preview size, new-chat space | `panel` | 420ms | `standard` | Instant |
 | Assistant message revealed left to right | `message-reveal` | 450ms | `linear` | None |
 | Page load bar | `load-bar` | 500ms | `ease-out` | Not shown |
 | Agent cursor travels | `cursor` | 400ms | `standard` | Jumps |
@@ -169,7 +172,7 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 ## Accessibility
 
 - Give every button and input an accessible name. Icon buttons use their action, such as "Previous action".
-- Announce Thinking, the viewer badge, the replay status and the copy result with `role="status"`. Use `aria-live="polite"` on the acknowledgment and the activity trace.
+- Announce Thinking, the viewer bar’s status and the copy result with `role="status"`. Use `aria-live="polite"` on the acknowledgment and the activity trace.
 - Use `aria-expanded` on disclosures, `aria-current` on the current chat and timeline step, and `aria-selected` on tabs.
 - Hide the decorative browser buttons from assistive technology.
 - Never use color as the only sign of failure.
@@ -180,8 +183,8 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 
 | Width | Change |
 |---|---|
-| Above 900px | Sidebar, chat and live panel side by side |
-| 900px and below | The sidebar is hidden. The live panel moves above the chat, at 48% of the height |
+| Above 900px | Sidebar, chat and side panel side by side |
+| 900px and below | The sidebar is hidden. The side panel moves above the chat, at 48% of the height |
 | 700px and below | The timeline is at most 260px tall and scrolls |
 
 At every width the conversation scrolls and the composer stays in view.
