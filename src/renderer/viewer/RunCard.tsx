@@ -1,17 +1,17 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
-import { type KeyboardEvent, useCallback, useEffect, useId, useMemo, useRef } from 'react'
-import { createPortal } from 'react-dom'
+import { Globe } from 'lucide-react'
+import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useMemo, useRef } from 'react'
 import type { RunCardProps } from '../contracts'
-import { DetailPanel, IconButton, TextButton, type Detail } from '../foundation/controls'
+import { DetailPanel, TextButton, type Detail } from '../foundation/controls'
 import { sentence } from '../foundation/text'
-import { counts, type ActionFrame, type Evidence, type RunRecord, type StepRecord } from '../../shared/run'
-import { replayFrame } from '../../shared/replay'
+import { counts, type Evidence, type RunRecord, type StepRecord } from '../../shared/run'
 import type { Tab } from '../../shared/study'
+import { timing } from '../chat/timing'
 import { TraceList, TraceRow } from '../chat/TraceRow'
 import { Icon } from '../foundation/Icon'
-import pauseIcon from '../foundation/assets/pause.svg'
-import playIcon from '../foundation/assets/play.svg'
+import { ReplayBar } from './ReplayBar'
 import styles from './RunCard.module.css'
+import { viewedPage } from './view'
+import { ResetButton, ViewerLabel } from './ViewerLabel'
 
 function tabCount(run: RunRecord, tab: Tab): number {
   const summary = counts(run)
@@ -26,14 +26,6 @@ function previousCapturedStepId(run: RunRecord, beforeStepId: number): number | 
     if (step && step.id < beforeStepId && step.kind === 'captured') return step.id
   }
   return null
-}
-
-function getFocusable(container: HTMLElement): HTMLElement[] {
-  return Array.from(
-    container.querySelectorAll<HTMLElement>(
-      'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
-    )
-  ).filter(el => el.offsetParent !== null || el.getClientRects().length > 0)
 }
 
 function buildDetailRows(step: StepRecord): Detail[] {
@@ -54,16 +46,11 @@ function buildDetailRows(step: StepRecord): Detail[] {
   ]
 }
 
-export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) {
+export function RunCard({ run, tabs, state, dispatch, PageView, panelToggle }: RunCardProps) {
   const idPrefix = useId()
   const cardRef = useRef<HTMLDivElement>(null)
-  const overlayRef = useRef<HTMLDivElement>(null)
-  const backButtonRef = useRef<HTMLButtonElement>(null)
-  const enlargeButtonRef = useRef<HTMLButtonElement>(null)
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
   const rowRefs = useRef<Map<number, HTMLButtonElement>>(new Map())
-
-  const wasEnlargedRef = useRef(state.enlarged)
 
   const evidenceByStep = useMemo(() => {
     const map = new Map<number, Evidence>()
@@ -89,41 +76,7 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
     [run.steps]
   )
 
-  const activeStep: StepRecord | null = useMemo(() => {
-    if (state.tab === 'Evidence') return stepsById.get(state.evidenceStepId) ?? null
-    if (state.tab === 'Failed Attempts') return state.failedStepId === null ? null : stepsById.get(state.failedStepId) ?? null
-    return null
-  }, [state.tab, state.evidenceStepId, state.failedStepId, stepsById])
-
-  const activeEvidence = state.tab === 'Evidence' && activeStep ? evidenceByStep.get(activeStep.id) ?? null : null
-
-  const activeFrame: ActionFrame | null = useMemo(() => {
-    if (!activeStep) return null
-    if (state.replay.phase === 'initial') {
-      if (activeStep.kind === 'captured') {
-        return { kind: 'page', page: activeStep.after, target: '' }
-      }
-      if (activeStep.kind === 'failed') {
-        return { kind: 'result', result: activeStep.result }
-      }
-      return null
-    }
-    if (state.replay.index >= 0 && state.replay.index < activeStep.actions.length) {
-      return replayFrame(activeStep, state.replay.index)
-    }
-    return null
-  }, [activeStep, state.replay])
-
-  const isExploring = state.exploration !== null
-  const showHighlights =
-    state.tab === 'Evidence' &&
-    !isExploring &&
-    (state.replay.phase === 'initial' || state.replay.phase === 'finished')
-  const highlights = showHighlights ? activeEvidence?.targets : undefined
-  const cursor =
-    !isExploring && state.replay.phase !== 'initial' && activeFrame?.kind === 'page'
-      ? activeFrame.target
-      : null
+  const viewed = viewedPage(run, state)
 
   // Own the 1500ms replay timer (motion.timer.replay-step).
   useEffect(() => {
@@ -148,54 +101,19 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
     }
   }, [state.followed])
 
-  // Focus management for the enlarged page dialog.
-  useEffect(() => {
-    // The app behind the overlay must not be reachable or announced twice.
-    const app = document.getElementById('root')
-    if (app) app.inert = state.open && state.enlarged
-    if (state.open && state.enlarged) {
-      backButtonRef.current?.focus()
-    } else if (wasEnlargedRef.current && !state.enlarged) {
-      enlargeButtonRef.current?.focus()
-    }
-    wasEnlargedRef.current = state.open && state.enlarged
-    return () => { if (app) app.inert = false }
-  }, [state.open, state.enlarged])
-
-  // Escape closes enlarged view, Tab stays inside it.
-  useEffect(() => {
-    if (!state.open || !state.enlarged) return
-    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        dispatch({ type: 'shrink' })
-        return
-      }
-      if (event.key === 'Tab' && overlayRef.current) {
-        const focusables = getFocusable(overlayRef.current)
-        if (focusables.length === 0) return
-        const first = focusables[0]!
-        const last = focusables[focusables.length - 1]!
-        const active = document.activeElement
-        if (event.shiftKey) {
-          if (active === first || !overlayRef.current.contains(active)) {
-            event.preventDefault()
-            last.focus()
-          }
-        } else if (active === last || !overlayRef.current.contains(active)) {
-          event.preventDefault()
-          first.focus()
-        }
-      }
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [state.open, state.enlarged, dispatch])
-
-  const handleControl = useCallback(
-    (control: string, value: string) => dispatch({ type: 'explore', control, value }),
-    [dispatch]
-  )
+  // Moving the page resizes the card, so keep it in view while the chat changes width.
+  const wasPanel = useRef(state.panel)
+  useLayoutEffect(() => {
+    if (wasPanel.current === state.panel) return
+    wasPanel.current = state.panel
+    const card = cardRef.current!
+    const keep = () => card.scrollIntoView({ block: 'nearest' })
+    keep()
+    const observer = new ResizeObserver(keep)
+    observer.observe(card)
+    const timer = setTimeout(() => observer.disconnect(), timing.panelUnmount)
+    return () => { observer.disconnect(); clearTimeout(timer) }
+  }, [state.panel])
 
   const handleFollow = (tab: 'Evidence' | 'All Steps', stepId: number) =>
     dispatch({ type: 'follow', tab, stepId })
@@ -215,121 +133,35 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
     tabRefs.current[nextTab]?.focus()
   }
 
-  const renderViewer = (isEnlarged: boolean) => {
-    if (!activeStep || !activeFrame) return null
-
-    const badgeText = isExploring
-      ? 'Your exploration'
-      : activeFrame.kind === 'result'
-        ? 'Recorded result'
-        : 'Agent’s view'
-    const address = activeFrame.kind === 'page' ? activeFrame.page.address : activeFrame.result.request
-    const actions = activeStep.actions
-    const phase = state.replay.phase
-    const replayLabel =
-      phase === 'playing' ? 'Pause' : phase === 'paused' ? 'Resume' : 'Replay actions'
-    const replayIcon = phase === 'playing' ? pauseIcon : playIcon
-    const statusText =
-      phase === 'initial'
-        ? `${actions.length} ${actions.length === 1 ? 'action' : 'actions'} recorded`
-        : actions[state.replay.index]?.label ?? ''
-
+  const renderViewer = () => {
+    if (!viewed) return null
+    const exploring = state.exploration !== null
     return (
-      <div
-        className={styles.viewer}
-        data-exploring={isExploring ? 'true' : undefined}
-        data-enlarged={isEnlarged ? 'true' : undefined}
-      >
+      <div className={styles.viewer} data-exploring={exploring || undefined} data-panel={state.panel || undefined}>
         <div className={styles.viewerHeader}>
-          <div className={styles.viewerMeta}>
-            <span
-              className={styles.viewerBadge}
-              data-exploring={isExploring ? 'true' : undefined}
-              role="status"
-            >
-              {badgeText}
-            </span>
-            <span className={styles.viewerAddress} title={address}>{address}</span>
-          </div>
-          <div className={styles.viewerHeaderActions}>
-            {isExploring && (
-              <TextButton onClick={() => dispatch({ type: 'reset' })}>
-                Reset to agent’s view
-              </TextButton>
-            )}
-            {!isEnlarged && (
-              <IconButton
-                ref={enlargeButtonRef}
-                label="Enlarge page"
-                icon={<Icon icon={Maximize2} />}
-                size={36}
-                onClick={() => dispatch({ type: 'enlarge' })}
-              />
-            )}
-          </div>
-        </div>
-
-        <div className={styles.viewerViewport}>
-          <PageView
-            frame={activeFrame}
-            highlights={highlights}
-            cursor={cursor}
-            controls={state.exploration}
-            onControl={handleControl}
-            enlarged={isEnlarged}
-          />
-        </div>
-
-        <div className={styles.viewerFooter}>
-          {isExploring ? (
-            <div className={styles.viewerNote}>
-              You changed this page. The recorded run is unchanged.
-            </div>
-          ) : actions.length === 0 ? (
-            <div className={styles.viewerNote}>
-              No actions were captured for this attempt.
-            </div>
-          ) : (
-            <div className={styles.replayBar}>
-              <button
-                type="button"
-                className={styles.replayButton}
-                onClick={() => dispatch({ type: phase === 'playing' ? 'pause' : 'play' })}
-              >
-                <img src={replayIcon} alt="" />
-                <span>{replayLabel}</span>
-              </button>
-              <div className={styles.replayNav}>
-                <IconButton
-                  label="Previous action"
-                  icon={<Icon icon={ChevronLeft} />}
-                  size={32}
-                  onClick={() => dispatch({ type: 'previous' })}
-                />
-                <IconButton
-                  label="Next action"
-                  icon={<Icon icon={ChevronRight} />}
-                  size={32}
-                  onClick={() => dispatch({ type: 'next' })}
-                />
-              </div>
-              <div className={styles.ticks} aria-hidden="true">
-                {actions.map((action, index) => {
-                  const played =
-                    phase === 'initial' || phase === 'finished' || index <= state.replay.index
-                  return (
-                    <span
-                      key={`${activeStep.id}-${index}-${action.label}`}
-                      className={styles.tick}
-                      data-played={played ? 'true' : undefined}
-                    />
-                  )
-                })}
-              </div>
-              <span className={styles.replayStatus} role="status">{statusText}</span>
-            </div>
+          <Icon icon={Globe} size={14} />
+          <span className={styles.siteName}>{viewed.siteName}</span>
+          {!state.panel && (
+            <ViewerLabel exploring={exploring} recorded={viewed.frame.kind === 'result' ? 'Recorded result' : 'Agent’s view'} />
           )}
+          <span className={styles.viewerActions}>
+            {exploring && !state.panel && <ResetButton dispatch={dispatch} />}
+            <button ref={panelToggle} type="button" className={styles.panelToggle}
+              onClick={() => dispatch({ type: 'toggle-panel' })}>
+              {state.panel ? 'Hide panel' : 'Show panel'}
+            </button>
+          </span>
         </div>
+        {!state.panel && (
+          <>
+            <div className={styles.viewerViewport}>
+              <PageView frame={viewed.frame} highlights={viewed.highlights} cursor={viewed.cursor}
+                controls={state.exploration}
+                onControl={(control, value) => dispatch({ type: 'explore', control, value })} />
+            </div>
+            <div className={styles.viewerFooter}><ReplayBar step={viewed.step} state={state} dispatch={dispatch} /></div>
+          </>
+        )}
       </div>
     )
   }
@@ -338,212 +170,185 @@ export function RunCard({ run, tabs, state, dispatch, PageView }: RunCardProps) 
   const panelId = `${idPrefix}-panel`
 
   return (
-    <>
-      <div ref={cardRef} className={styles.card}>
-        <div className={styles.tabList} role="tablist" aria-label="Run record">
-          {tabs.map((tab, index) => {
-            const isSelected = state.tab === tab
-            const tabId = `${idPrefix}-tab-${tab.replaceAll(' ', '-')}`
-            return (
-              <button
-                key={tab}
-                ref={el => { tabRefs.current[tab] = el }}
-                id={tabId}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-controls={panelId}
-                tabIndex={isSelected ? 0 : -1}
-                className={styles.tab}
-                onClick={() => dispatch({ type: 'select-tab', tab })}
-                onKeyDown={event => handleTabKeyDown(event, index)}
-              >
-                <span>{tab}</span>
-                <span className={styles.tabCount}>{tabCount(run, tab)}</span>
-              </button>
-            )
-          })}
-        </div>
-
-        <div id={panelId} role="tabpanel" aria-labelledby={activeTabId}>
-          {state.tab === 'Evidence' && (
-            <div className={styles.split}>
-              <div className={styles.timeline} aria-label="Evidence steps">
-                {evidenceSteps.map(({ entry, step }, index) => {
-                  const isSelected = state.evidenceStepId === step.id
-                  const next = evidenceSteps[index + 1]?.step
-                  const skipped = next ? next.id - step.id > 1 : false
-                  return (
-                    <div key={step.id} className={styles.stepItem}>
-                      {next && (
-                        <span
-                          className={skipped ? styles.connectorDashed : styles.connectorSolid}
-                          aria-hidden="true"
-                        />
-                      )}
-                      <div className={styles.stepCard} data-selected={isSelected ? 'true' : undefined}>
-                        <button
-                          type="button"
-                          className={styles.stepButton}
-                          aria-current={isSelected ? 'step' : undefined}
-                          onClick={() => dispatch({ type: 'select-step', stepId: step.id })}
-                        >
-                          <span
-                            className={styles.marker}
-                            data-kind="captured"
-                            data-selected={isSelected ? 'true' : undefined}
-                          >
-                            {step.id}
-                          </span>
-                          <span className={styles.stepHeadingWrap}>
-                            <span className={styles.stepTitle}>{step.title}</span>
-                          </span>
-                        </button>
-                        {isSelected && (
-                          <div className={styles.stepBody}>
-                            <p>{entry.description}</p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-              <div className={styles.viewerColumn}>
-                {renderViewer(false)}
-              </div>
-            </div>
-          )}
-
-          {state.tab === 'Failed Attempts' && (
-            <div className={styles.split}>
-              <div className={styles.timeline} aria-label="Failed attempts">
-                {failedSteps.map((step, index) => {
-                  const isSelected = state.failedStepId === step.id
-                  const next = failedSteps[index + 1]
-                  const skipped = next ? next.id - step.id > 1 : false
-                  return (
-                    <div key={step.id} className={styles.stepItem}>
-                      {next && (
-                        <span
-                          className={skipped ? styles.connectorDashed : styles.connectorSolid}
-                          aria-hidden="true"
-                        />
-                      )}
-                      <div className={styles.stepCard} data-selected={isSelected ? 'true' : undefined}>
-                        <button
-                          type="button"
-                          className={styles.stepButton}
-                          aria-current={isSelected ? 'step' : undefined}
-                          onClick={() => dispatch({ type: 'select-step', stepId: step.id })}
-                        >
-                          <span
-                            className={styles.marker}
-                            data-kind="failed"
-                            data-selected={isSelected ? 'true' : undefined}
-                          >
-                            {step.id}
-                          </span>
-                          <span className={styles.stepHeadingWrap}>
-                            <span className={styles.stepTitle}>{step.title}</span>
-                            <span className={styles.failedLabel}>Failed</span>
-                          </span>
-                        </button>
-                        {isSelected && step.kind === 'failed' && (
-                          <div className={styles.stepBody}>
-                            <div className={styles.attemptFields}>
-                              <div>
-                                <span className={styles.attemptLabel}>What the agent tried</span>
-                                <p>{step.attempt.tried}</p>
-                              </div>
-                              <div>
-                                <span className={styles.attemptLabel}>What got in the way</span>
-                                <p>{step.attempt.obstacle}</p>
-                              </div>
-                            </div>
-                            <div className={styles.attemptAction}>
-                              <TextButton onClick={() => handleFollow('All Steps', step.id)}>
-                                View in All Steps
-                              </TextButton>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-              <div className={styles.viewerColumn}>
-                {renderViewer(false)}
-              </div>
-            </div>
-          )}
-
-          {state.tab === 'All Steps' && (
-            <div className={styles.allSteps}>
-              <TraceList>
-                {run.steps.map(step => {
-                  const prevCaptured = step.kind === 'failed' ? previousCapturedStepId(run, step.id) : null
-                  const isEvidenceStep = step.kind === 'captured' && evidenceByStep.has(step.id)
-                  return (
-                    <TraceRow
-                      key={step.id}
-                      label={step.title}
-                      failed={step.kind === 'failed'}
-                      number={step.id}
-                      open={state.expandedSteps.has(step.id)}
-                      instant={state.followed?.stepId === step.id}
-                      buttonRef={el => {
-                        if (el) rowRefs.current.set(step.id, el)
-                        else rowRefs.current.delete(step.id)
-                      }}
-                      onToggle={() => dispatch({ type: 'toggle-row', stepId: step.id })}
-                    >
-                      <DetailPanel rows={buildDetailRows(step)}>
-                        {step.kind === 'failed' && prevCaptured !== null && (
-                          <TextButton onClick={() => handleFollow('Evidence', prevCaptured)}>
-                            View the page before it, step {prevCaptured}
-                          </TextButton>
-                        )}
-                        {isEvidenceStep && (
-                          <TextButton onClick={() => handleFollow('Evidence', step.id)}>
-                            View this page in Evidence
-                          </TextButton>
-                        )}
-                      </DetailPanel>
-                    </TraceRow>
-                  )
-                })}
-              </TraceList>
-            </div>
-          )}
-        </div>
+    <div ref={cardRef} className={styles.card} data-panel={state.panel || undefined}>
+      <div className={styles.tabList} role="tablist" aria-label="Run record">
+        {tabs.map((tab, index) => {
+          const isSelected = state.tab === tab
+          const tabId = `${idPrefix}-tab-${tab.replaceAll(' ', '-')}`
+          return (
+            <button
+              key={tab}
+              ref={el => { tabRefs.current[tab] = el }}
+              id={tabId}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              aria-controls={panelId}
+              tabIndex={isSelected ? 0 : -1}
+              className={styles.tab}
+              onClick={() => dispatch({ type: 'select-tab', tab })}
+              onKeyDown={event => handleTabKeyDown(event, index)}
+            >
+              <span>{tab}</span>
+              <span className={styles.tabCount}>{tabCount(run, tab)}</span>
+            </button>
+          )
+        })}
       </div>
 
-      {state.enlarged && activeStep && activeFrame && createPortal(
-        <div
-          ref={overlayRef}
-          className={styles.overlay}
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeStep.title}
-        >
-          <div className={styles.overlayTop}>
-            <button
-              ref={backButtonRef}
-              type="button"
-              className={styles.backButton}
-              onClick={() => dispatch({ type: 'shrink' })}
-            >
-              <Icon icon={ArrowLeft} size={14} />
-              <span>Back to step {activeStep.id}</span>
-            </button>
-            <div className={styles.overlayTitle}>{activeStep.title}</div>
+      <div id={panelId} role="tabpanel" aria-labelledby={activeTabId}>
+        {state.tab === 'Evidence' && (
+          <div className={styles.split} data-panel={state.panel || undefined}>
+            <div className={styles.timeline} aria-label="Evidence steps">
+              {evidenceSteps.map(({ entry, step }, index) => {
+                const isSelected = state.evidenceStepId === step.id
+                const next = evidenceSteps[index + 1]?.step
+                const skipped = next ? next.id - step.id > 1 : false
+                return (
+                  <div key={step.id} className={styles.stepItem}>
+                    {next && (
+                      <span
+                        className={skipped ? styles.connectorDashed : styles.connectorSolid}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <div className={styles.stepCard} data-selected={isSelected ? 'true' : undefined}>
+                      <button
+                        type="button"
+                        className={styles.stepButton}
+                        aria-current={isSelected ? 'step' : undefined}
+                        onClick={() => dispatch({ type: 'select-step', stepId: step.id })}
+                      >
+                        <span
+                          className={styles.marker}
+                          data-kind="captured"
+                          data-selected={isSelected ? 'true' : undefined}
+                        >
+                          {step.id}
+                        </span>
+                        <span className={styles.stepHeadingWrap}>
+                          <span className={styles.stepTitle}>{step.title}</span>
+                        </span>
+                      </button>
+                      {isSelected && (
+                        <div className={styles.stepBody}>
+                          <p>{entry.description}</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            <div className={styles.viewerColumn}>
+              {renderViewer()}
+            </div>
           </div>
-          {renderViewer(true)}
-        </div>,
-        document.body
-      )}
-    </>
+        )}
+
+        {state.tab === 'Failed Attempts' && (
+          <div className={styles.split} data-panel={state.panel || undefined}>
+            <div className={styles.timeline} aria-label="Failed attempts">
+              {failedSteps.map((step, index) => {
+                const isSelected = state.failedStepId === step.id
+                const next = failedSteps[index + 1]
+                const skipped = next ? next.id - step.id > 1 : false
+                return (
+                  <div key={step.id} className={styles.stepItem}>
+                    {next && (
+                      <span
+                        className={skipped ? styles.connectorDashed : styles.connectorSolid}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <div className={styles.stepCard} data-selected={isSelected ? 'true' : undefined}>
+                      <button
+                        type="button"
+                        className={styles.stepButton}
+                        aria-current={isSelected ? 'step' : undefined}
+                        onClick={() => dispatch({ type: 'select-step', stepId: step.id })}
+                      >
+                        <span
+                          className={styles.marker}
+                          data-kind="failed"
+                          data-selected={isSelected ? 'true' : undefined}
+                        >
+                          {step.id}
+                        </span>
+                        <span className={styles.stepHeadingWrap}>
+                          <span className={styles.stepTitle}>{step.title}</span>
+                          <span className={styles.failedLabel}>Failed</span>
+                        </span>
+                      </button>
+                      {isSelected && step.kind === 'failed' && (
+                        <div className={styles.stepBody}>
+                          <div className={styles.attemptFields}>
+                            <div>
+                              <span className={styles.attemptLabel}>What the agent tried</span>
+                              <p>{step.attempt.tried}</p>
+                            </div>
+                            <div>
+                              <span className={styles.attemptLabel}>What got in the way</span>
+                              <p>{step.attempt.obstacle}</p>
+                            </div>
+                          </div>
+                          <div className={styles.attemptAction}>
+                            <TextButton onClick={() => handleFollow('All Steps', step.id)}>
+                              View in All Steps
+                            </TextButton>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            <div className={styles.viewerColumn}>
+              {renderViewer()}
+            </div>
+          </div>
+        )}
+
+        {state.tab === 'All Steps' && (
+          <div className={styles.allSteps}>
+            <TraceList>
+              {run.steps.map(step => {
+                const prevCaptured = step.kind === 'failed' ? previousCapturedStepId(run, step.id) : null
+                const isEvidenceStep = step.kind === 'captured' && evidenceByStep.has(step.id)
+                return (
+                  <TraceRow
+                    key={step.id}
+                    label={step.title}
+                    failed={step.kind === 'failed'}
+                    number={step.id}
+                    open={state.expandedSteps.has(step.id)}
+                    instant={state.followed?.stepId === step.id}
+                    buttonRef={el => {
+                      if (el) rowRefs.current.set(step.id, el)
+                      else rowRefs.current.delete(step.id)
+                    }}
+                    onToggle={() => dispatch({ type: 'toggle-row', stepId: step.id })}
+                  >
+                    <DetailPanel rows={buildDetailRows(step)}>
+                      {step.kind === 'failed' && prevCaptured !== null && (
+                        <TextButton onClick={() => handleFollow('Evidence', prevCaptured)}>
+                          View the page before it, step {prevCaptured}
+                        </TextButton>
+                      )}
+                      {isEvidenceStep && (
+                        <TextButton onClick={() => handleFollow('Evidence', step.id)}>
+                          View this page in Evidence
+                        </TextButton>
+                      )}
+                    </DetailPanel>
+                  </TraceRow>
+                )
+              })}
+            </TraceList>
+          </div>
+        )}
+      </div>
+    </div>
   )
 }

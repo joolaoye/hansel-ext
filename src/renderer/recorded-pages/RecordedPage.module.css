@@ -1,4 +1,4 @@
-/* Pictures of websites. Sizes are in em so that enlarging only changes the base. */
+/* Pictures of websites. Sizes are in em. */
 .scroller {
   position: relative;
   width: 100%;
@@ -9,7 +9,6 @@
   color: var(--color-semantic-text-default);
   font: 15px/1.5 var(--font-family-ui);
 }
-.scroller[data-enlarged] { font-size: 17px; }
 .scroller:focus-visible { outline-offset: calc(-1 * var(--border-width-focus)); }
 .scroller:not([data-usable]) button { cursor: default; }
 .canvas { --arrive: 0ms; position: relative; min-height: 100%; }

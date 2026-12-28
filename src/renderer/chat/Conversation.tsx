@@ -15,7 +15,7 @@ import { useFollow } from './useFollow'
 
 export function Conversation(props: ConversationProps) {
   const { chat, dispatch, title, hidden, focus, sidebarOpen, onToggleSidebar } = props
-  const { source, PageView, viewerOpen, onToggleViewer, onCitation, onRun, renderRunCard } = props
+  const { source, PageView, viewerOpen, onToggleViewer, onCitation, onRun, renderRunCard, runPanel } = props
   const input = useRef<HTMLTextAreaElement>(null)
   const previewFooter = useRef<HTMLButtonElement>(null)
   const controller = useRef<AbortController>(null)
@@ -121,6 +121,7 @@ export function Conversation(props: ConversationProps) {
         </footer>
       </main>
       <LivePanel view={phase === 'running' && panel ? current!.live : null} PageView={PageView} onHide={hidePanel} />
+      {runPanel}
     </div>
   )
 }

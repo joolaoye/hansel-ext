@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { eighthPaper as run } from '../../fixtures/eighth-paper'
 import { initialViewer, type ViewerAction, type ViewerState } from '../../shared/replay'
 import { reduceViewer } from './reduce'
+import { viewedPage } from './view'
 
 function dispatchAll(state: ViewerState, actions: readonly ViewerAction[]): ViewerState {
   return actions.reduce((current, action) => reduceViewer(run, current, action), state)
@@ -15,7 +16,7 @@ describe('reduceViewer', () => {
       tab: 'Evidence',
       evidenceStepId: 1,
       failedStepId: 13,
-      enlarged: false,
+      panel: false,
       replay: { phase: 'initial' },
       exploration: null,
       followed: null
@@ -34,12 +35,12 @@ describe('reduceViewer', () => {
       { type: 'select-step', stepId: 9 },
       { type: 'play' },
       { type: 'explore', control: 'tab', value: 'References' },
-      { type: 'enlarge' }
+      { type: 'toggle-panel' }
     ])
     expect(opened.evidenceStepId).toBe(9)
     expect(opened.replay).toEqual({ phase: 'paused', index: 0 })
     expect(opened.exploration).toEqual({ tab: 'References' })
-    expect(opened.enlarged).toBe(true)
+    expect(opened.panel).toBe(true)
 
     const allSteps = reduceViewer(run, opened, { type: 'select-tab', tab: 'All Steps' })
     expect(allSteps).toMatchObject({
@@ -47,7 +48,7 @@ describe('reduceViewer', () => {
       evidenceStepId: 9,
       replay: { phase: 'initial' },
       exploration: null,
-      enlarged: false
+      panel: true
     })
 
     const backToEvidence = reduceViewer(run, allSteps, { type: 'select-tab', tab: 'Evidence' })
@@ -82,7 +83,7 @@ describe('reduceViewer', () => {
     const start = dispatchAll(initialViewer(run), [
       { type: 'play' },
       { type: 'explore', control: 'tab', value: 'References' },
-      { type: 'enlarge' }
+      { type: 'toggle-panel' }
     ])
 
     const first = reduceViewer(run, start, { type: 'follow', tab: 'All Steps', stepId: 13 })
@@ -91,7 +92,7 @@ describe('reduceViewer', () => {
       tab: 'All Steps',
       replay: { phase: 'initial' },
       exploration: null,
-      enlarged: false,
+      panel: true,
       followed: { tab: 'All Steps', stepId: 13 }
     })
     expect(first.expandedSteps.has(13)).toBe(true)
@@ -233,12 +234,12 @@ describe('reduceViewer', () => {
       { type: 'select-step', stepId: 12 },
       { type: 'play' },
       { type: 'tick' },
-      { type: 'enlarge' }
+      { type: 'toggle-panel' }
     ])
     const collapsed = reduceViewer(run, playing, { type: 'toggle' })
     expect(collapsed).toMatchObject({
       open: false,
-      enlarged: false,
+      panel: true,
       tab: 'Evidence',
       evidenceStepId: 12,
       replay: { phase: 'paused', index: 1 }
@@ -253,19 +254,30 @@ describe('reduceViewer', () => {
     })
   })
 
-  test('enlarge only applies outside All Steps and shrink closes it', () => {
-    const allSteps = dispatchAll(initialViewer(run), [
+  test('the side panel stays open across steps, tabs and collapsing, and carries the page over', () => {
+    const exploring = dispatchAll(initialViewer(run), [
       { type: 'toggle' },
-      { type: 'select-tab', tab: 'All Steps' },
-      { type: 'enlarge' }
+      { type: 'select-step', stepId: 12 },
+      { type: 'next' },
+      { type: 'explore', control: 'tab', value: 'References' }
     ])
-    expect(allSteps.enlarged).toBe(false)
+    const shown = reduceViewer(run, exploring, { type: 'toggle-panel' })
+    expect(shown).toEqual({ ...exploring, panel: true })
+    expect(viewedPage(run, shown)).toEqual(viewedPage(run, exploring))
+    expect(reduceViewer(run, shown, { type: 'toggle-panel' })).toEqual(exploring)
 
-    const evidence = dispatchAll(initialViewer(run), [
-      { type: 'toggle' },
-      { type: 'enlarge' }
-    ])
-    expect(evidence.enlarged).toBe(true)
-    expect(reduceViewer(run, evidence, { type: 'shrink' }).enlarged).toBe(false)
+    for (const action of [
+      { type: 'select-step', stepId: 9 }, { type: 'select-tab', tab: 'Failed Attempts' },
+      { type: 'follow', tab: 'All Steps', stepId: 13 }, { type: 'toggle' }, { type: 'reset' }
+    ] as const) expect(reduceViewer(run, shown, action).panel).toBe(true)
+  })
+
+  test('the viewed page is named after its site, even when a request was refused', () => {
+    const at = (...actions: ViewerAction[]) => viewedPage(run, dispatchAll(initialViewer(run), actions))
+    expect(at()).toMatchObject({ siteName: 'Beaver dam reading list', highlights: ['row-8'], cursor: null })
+    expect(at({ type: 'select-tab', tab: 'Failed Attempts' })).toMatchObject({
+      siteName: 'Small Catchments', address: 'smallcatchments.example/14/3/slow-water.pdf', highlights: undefined
+    })
+    expect(at({ type: 'select-tab', tab: 'All Steps' })).toBeNull()
   })
 })

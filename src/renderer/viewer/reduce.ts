@@ -20,11 +20,10 @@ function pauseIfPlaying(replay: ReplayState): ReplayState {
   return replay.phase === 'playing' ? { phase: 'paused', index: replay.index } : replay
 }
 
-function clearPlayback(state: ViewerState): Pick<ViewerState, 'replay' | 'exploration' | 'enlarged'> {
+function clearPlayback(): Pick<ViewerState, 'replay' | 'exploration'> {
   return {
     replay: { phase: 'initial' },
-    exploration: null,
-    enlarged: false
+    exploration: null
   }
 }
 
@@ -35,7 +34,6 @@ export const reduceViewer: ReduceViewer = (run, state, action) => {
         return {
           ...state,
           open: false,
-          enlarged: false,
           followed: null,
           replay: pauseIfPlaying(state.replay)
         }
@@ -48,7 +46,7 @@ export const reduceViewer: ReduceViewer = (run, state, action) => {
         ...state,
         tab: action.tab,
         followed: null,
-        ...clearPlayback(state)
+        ...clearPlayback()
       }
       if (action.tab === 'Failed Attempts') {
         return { ...base, failedStepId: firstFailedStepId(run) }
@@ -84,7 +82,7 @@ export const reduceViewer: ReduceViewer = (run, state, action) => {
         ...state,
         open: true,
         tab: action.tab,
-        ...clearPlayback(state),
+        ...clearPlayback(),
         followed: { tab: action.tab, stepId: action.stepId }
       }
       if (action.tab === 'Evidence') {
@@ -182,12 +180,7 @@ export const reduceViewer: ReduceViewer = (run, state, action) => {
       }
     }
 
-    case 'enlarge': {
-      if (state.tab === 'All Steps') return state
-      return { ...state, enlarged: true }
-    }
-
-    case 'shrink':
-      return { ...state, enlarged: false }
+    case 'toggle-panel':
+      return { ...state, panel: !state.panel }
   }
 }

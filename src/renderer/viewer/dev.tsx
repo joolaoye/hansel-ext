@@ -9,6 +9,7 @@ import type { ActionFrame } from '../../shared/run'
 import { RecordedPage } from '../recorded-pages/RecordedPage'
 import { reduceViewer } from './reduce'
 import { RunCard } from './RunCard'
+import { RunPanel } from './RunPanel'
 
 function DevApp() {
   const [condition, setCondition] = useState<Condition>('extension')
@@ -164,7 +165,13 @@ function DevApp() {
       </header>
 
       {state.open && (
-        <RunCard run={eighthPaper} tabs={tabs} state={state} dispatch={dispatch} PageView={RecordedPage} />
+        <div style={{ display: 'flex', height: state.panel ? 640 : undefined }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <RunCard run={eighthPaper} tabs={tabs} state={state} dispatch={dispatch} PageView={RecordedPage} />
+          </div>
+          <RunPanel run={eighthPaper} state={state} dispatch={dispatch} PageView={RecordedPage}
+            onHide={() => dispatch({ type: 'toggle-panel' })} />
+        </div>
       )}
 
       <section aria-label="Recorded page gallery" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

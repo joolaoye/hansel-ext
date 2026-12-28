@@ -431,11 +431,6 @@ components:
   text-button:
     textColor: "{colors.text.link}"
     typography: "{typography.caption-strong}"
-  back-button:
-    textColor: "{colors.text.default}"
-    typography: "{typography.ui-strong}"
-    rounded: "{rounded.control}"
-    height: "{spacing.size.row-steps}"
   disclosure-trigger:
     textColor: "{colors.text.muted}"
     typography: "{typography.body}"
@@ -483,14 +478,14 @@ components:
   preview-skeleton-line:
     backgroundColor: "{colors.misc.skeleton-line}"
     rounded: "{rounded.skeleton}"
-  live-panel:
+  side-panel:
     backgroundColor: "{colors.surface.default}"
-  live-panel-tab:
+  side-panel-tab:
     backgroundColor: "{colors.surface.muted}"
     textColor: "{colors.text.default}"
     typography: "{typography.caption}"
     rounded: "{rounded.control}"
-  live-panel-address:
+  side-panel-address:
     backgroundColor: "{colors.surface.default}"
     textColor: "{colors.text.muted}"
     typography: "{typography.caption}"
@@ -550,17 +545,20 @@ components:
     typography: "{typography.caption}"
     height: "{spacing.size.address-bar-height}"
   page-viewer-note:
+    backgroundColor: "{colors.surface.subtle}"
     textColor: "{colors.text.secondary}"
     typography: "{typography.caption}"
     height: "{spacing.size.viewer-footer-min-height}"
   viewer-badge:
-    textColor: "{colors.text.default}"
-    typography: "{typography.caption-strong}"
-    rounded: "{rounded.badge}"
+    textColor: "{colors.text.muted}"
+    typography: "{typography.caption}"
   viewer-badge-exploring:
     backgroundColor: "{colors.surface.inverse}"
     textColor: "{colors.text.on-fill}"
+    typography: "{typography.caption-strong}"
+    rounded: "{rounded.badge}"
   replay-controls:
+    backgroundColor: "{colors.surface.subtle}"
     textColor: "{colors.text.muted}"
     typography: "{typography.caption-status}"
     height: "{spacing.size.viewer-footer-min-height}"
@@ -619,9 +617,9 @@ There is one theme, light.
 
 - **Primary (#2459C4)** fills Send, once there is text, and Stop. The same blue colors text buttons, citation numbers, focus outlines, the spinner and replay progress.
 - **Text** has four working grays: default #17191C, secondary #45494F, detail #3B4048 and muted #5F646B. What is open, active or selected is near-black. Settled rows, sidebar items and unselected steps are gray. Detail is only for the body of a selected timeline step. Placeholder #757575 is only for the empty composer.
-- **Surfaces** are white, subtle #F7F8F9 for the sidebar and viewer header, muted #F3F4F6 for hover and detail panels, and current #E8EAED for the current chat. Search dims the app behind it with 32% near-black.
+- **Surfaces** are white, subtle #F7F8F9 for the sidebar and the bars above and below a page, muted #F3F4F6 for hover and detail panels, and current #E8EAED for the current chat. Search dims the app behind it with 32% near-black.
 - **Selected (#E9F1FE)** is behind user messages, citations, the selected timeline step and highlighted evidence.
-- **Borders** are light. Row #ECEEF1 separates list rows. Divider #E6E8EB separates sections and outlines cards. Frame #D9DDE2 outlines the page viewer and the Back button. The composer uses the same gray through its own role, `border.composer`.
+- **Borders** are light. Row #ECEEF1 separates list rows. Divider #E6E8EB separates sections and outlines cards. Frame #D9DDE2 outlines the page viewer. The composer uses the same gray through its own role, `border.composer`.
 - **Strong control border (#858A92)** is for a control that nothing else identifies. No component uses it now.
 - **Status** is captured #1B7A43 and failed #B92C25. A failure always includes the word "Failed" or "failed attempt".
 - **Evidence highlight (#3B76E8)** rings what the agent read. It is a different blue from the focus outline. It also rings what the agent clicks, and tints the words it is reading.
@@ -641,14 +639,14 @@ Product text uses weights 400 and 500. Weight 600 appears only on recorded pages
 - Details, captions, notes and text buttons are 13px.
 - Counts, step markers, citations, tooltips, file sizes and search keys are 12px.
 
-Recorded pages scale their text from a base of 15px, or 17px when enlarged.
+Recorded pages scale their text from a base of 15px.
 
 ## Layout
 
-The app fills the window, with a minimum height of 560px. From left to right it has a sidebar, a flexible main column, and a live browser panel that opens to 48% of the window during a run.
+The app fills the window, with a minimum height of 560px. From left to right it has a sidebar, a flexible main column, and a side panel that opens to 48% of the window. It shows the live browser during a run and the run card’s page afterwards.
 
 - The sidebar is 21% of the window, between 240px and 300px.
-- The chat header and the live panel header are both 52px tall, so they line up.
+- The chat header and the side panel header are both 52px tall, so they line up.
 - The conversation scrolls between the chat header and the composer, which both stay in place.
 - The composer is centered, up to 888px wide in a chat and 680px on a new chat.
 - Traces, the preview and the run card sit inside the composer: 14px from each edge, less in narrow windows. Text sits 10px further in, up to 840px wide.
@@ -657,9 +655,9 @@ The app fills the window, with a minimum height of 560px. From left to right it 
 - A disclosure trigger is as wide as its label, which lines up with the prose. Opening it moves content down, never sideways.
 - An answer starts 38px below the message, and the next message 56px below the last answer.
 - The run card grows to fit its tab. The response and its actions follow 18px below it, and nothing overlaps.
-- The run card shows the timeline (`flex: 1 1 190px`) beside the page viewer (`flex: 5 1 480px`). They stack when the card is too narrow for both.
+- The run card shows the timeline (`flex: 1 1 190px`) beside the page viewer (`flex: 5 1 480px`). They stack when the card is too narrow for both. With the side panel open, the page is there and the card keeps the steps.
 - The recorded page area is `clamp(380px, 100vh - 608px, 560px)` tall.
-- At 900px and below, the sidebar is hidden and the live panel moves above the chat, at 48% of the height. At 700px and below, the timeline is at most 260px tall and scrolls.
+- At 900px and below, the sidebar is hidden and the side panel moves above the chat, at 48% of the height. At 700px and below, the timeline is at most 260px tall and scrolls.
 
 `space-*` tokens are named by pixel value. The most common gap is 8px. Fixed sizes are under `spacing.size` and line widths under `spacing.border-width`.
 
@@ -669,14 +667,13 @@ The interface is flat. Borders and pale fills separate regions.
 
 - Two things have an elevation shadow: the composer, `0 2px 10px rgba(23, 25, 28, 0.05)`, and the search dialog, `0 24px 64px rgba(23, 25, 28, 0.22)`.
 - Evidence highlights are drawn as shadows but do not suggest height. Buttons get a 3px white gap and a 3px blue ring. Rows and counts get a tight 2px ring.
-- The enlarged page covers the whole app, with no dimmed background.
 
 ## Shapes
 
 Corners use one scale: 4, 8, 12, 16 and 20px, plus fully round. Components use a role that points to a step.
 
-- **8px**: icon buttons, Back button, replay button, live tab, viewer badge, citation, tooltip, file icon tile.
-- **12px**: sidebar items, search rows, file cards, disclosure triggers, detail panels, preview card, timeline step, page viewer, live address field.
+- **8px**: icon buttons, replay button, browser tab, viewer badge, citation, tooltip, file icon tile.
+- **12px**: sidebar items, search rows, file cards, disclosure triggers, detail panels, preview card, timeline step, page viewer, browser address field.
 - **16px**: user message, activity trace and run card.
 - **20px**: composer and search dialog.
 - **Fully round**: Attach, Send, Stop, Remove reference, Remove file, reply reference, step markers and replay ticks.

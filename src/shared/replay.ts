@@ -11,7 +11,8 @@ export interface ViewerState {
   readonly evidenceStepId: number
   readonly failedStepId: number | null
   readonly expandedSteps: ReadonlySet<number>
-  readonly enlarged: boolean
+  /** The page is in the side panel instead of the card. It stays there from step to step. */
+  readonly panel: boolean
   readonly replay: ReplayState
   // Discardable local values, never merged into a captured page.
   readonly exploration: Controls | null
@@ -31,7 +32,7 @@ export type ViewerAction =
   | { readonly type: 'play' | 'pause' | 'previous' | 'next' | 'tick' }
   | { readonly type: 'explore'; readonly control: string; readonly value: string }
   | { readonly type: 'reset' }
-  | { readonly type: 'enlarge' | 'shrink' }
+  | { readonly type: 'toggle-panel' }
 
 export type ReduceViewer = (run: RunRecord, state: ViewerState, action: ViewerAction) => ViewerState
 
@@ -41,7 +42,7 @@ export function initialViewer(run: RunRecord): ViewerState {
   return {
     open: false, tab: 'Evidence', evidenceStepId: first.stepId,
     failedStepId: run.steps.find(step => step.kind === 'failed')?.id ?? null,
-    expandedSteps: new Set(), enlarged: false, replay: { phase: 'initial' }, exploration: null, followed: null
+    expandedSteps: new Set(), panel: false, replay: { phase: 'initial' }, exploration: null, followed: null
   }
 }
 
