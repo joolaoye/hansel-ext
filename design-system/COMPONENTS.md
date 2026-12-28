@@ -8,7 +8,7 @@ The number after each component name is its Figma node ID. Color tokens are writ
 
 | Rule | Value |
 |---|---|
-| Hover | `surface.muted` fill. Applies to icon buttons, sidebar items, the Back button, the replay button and the preview card footer |
+| Hover | `surface.muted` fill. Applies to icon buttons, sidebar items, the replay button, the preview card footer and the page viewer header |
 | Text hover | Text and arrow turn `text.default`, with no fill. Applies to disclosure triggers, trace rows and unselected timeline steps |
 | Focus | 2px `border.focus` outline, 2px outside the control. Its corner radius is the control's radius plus 4px. The composer and search inputs have none |
 | No hover change | Send, Stop, citation, tab |
@@ -24,7 +24,7 @@ The number after each component name is its Figma node ID. Color tokens are writ
 |---|---|---|
 | 32px | `radius.control` | Copy, Reply, Previous, Next, Hide panel |
 | 32px round | `radius.full` | Remove reference |
-| 36px | `radius.control` | Toggle sidebar, Enlarge |
+| 36px | `radius.control` | Toggle sidebar |
 | 38px | `radius.full` | Attach |
 
 States: default, hover, focus. The icon is centered and can be swapped.
@@ -40,10 +40,6 @@ States: default, hover, focus. The icon is centered and can be swapped.
 ### Text button `5:82`
 
 `text.link` in `caption-strong`, with a 1px underline. The underline is `link.underline` at rest and `link.underline-hover` on hover. States: default, hover, focus.
-
-### Back button `5:97`
-
-At least 40px tall, padding 0/14px, 8px gap, 1px `border.frame` outline, `radius.control`. Left arrow (14px) and a label in `ui-strong`, such as "Back to step 12". States: default, hover, focus.
 
 ### Citation `5:104`
 
@@ -86,7 +82,7 @@ States: default, hover, current (`surface.current` fill), focus.
 
 ### Viewer badge `5:226`
 
-`caption-strong`, `radius.badge`. "Agent’s view" and "Recorded result" are plain `text.default` with no fill. "Your exploration" has a `surface.inverse` fill, `text.on-fill` text and padding 3/9px.
+"Agent’s view" and "Recorded result" are plain `caption` in `text.muted`. "Your exploration" is `caption-strong` in `text.on-fill` on a `surface.inverse` fill, with `radius.badge` and padding 3/9px.
 
 ## App shell
 
@@ -183,29 +179,29 @@ Variants: settled, active or failed, closed or open. States: default, hover, foc
 | View | Page area | Shown when |
 |---|---|---|
 | Opening | 280 x 168px with four skeleton bars. The footer reads "Opening browser" | The browser is starting |
-| Small | 280 x 168px | The live panel is open |
-| Large | 520 x 320px | The live panel is hidden |
+| Small | 280 x 168px | The side panel is open |
+| Large | 520 x 320px | The side panel is hidden |
 
 The page is drawn 640px wide and scaled down. An optional 2px `status.progress` load bar runs along the top.
 
-### Live panel `8:583`
+### Side panel `8:583`
 
-48% of the window, white, with a 1px `border.divider` on the left.
+Shows the live browser during a run, and the run card’s page afterwards. 48% of the window, white, with a 1px `border.divider` on the left.
 
-- **Header, 52px:** the browser tab (`surface.muted` fill, `radius.control`, globe icon, name in `caption`), the step ("Step 5") and Hide panel.
+- **Header, 52px:** the browser tab (`surface.muted` fill, `radius.control`, globe icon, name in `caption`) and Hide panel. The step is never named here, because the chat shows it. During an exploration, "Your exploration" and "Reset to agent’s view" sit before Hide panel.
 - **Address bar, 46px:** `surface.subtle` fill, decorative back, forward and reload, and a white address field with `radius.address`.
 - **Page:** fills the rest.
-- **Note, at least 52px, optional:** such as "Tamm 2021.pdf saved to Drive", in `caption`, `text.secondary`.
+- **Footer, at least 52px:** `surface.subtle` fill. After a run it holds the replay controls. During one it appears only for a note, such as "Tamm 2021.pdf saved to Drive", in `caption`, `text.secondary`.
 
 ## Run card
 
 ### Run card `10:824`
 
-White fill, 1px `border.divider` outline, `radius.run-card`. It grows to fit its content. The tab row has 18px side padding, 26px between tabs and a divider below.
+White fill, 1px `border.divider` outline, `radius.run-card`. It grows to fit its content. The tab row has 18px side padding, 26px between tabs and a divider below. Under 360px wide both are 10px, so three tabs fit on one row beside the side panel.
 
 | Tab | Content |
 |---|---|
-| Evidence | Timeline and page viewer, 14px padding and gap, or 10px when the card is under 750px wide |
+| Evidence | Timeline and page viewer, 14px padding and gap, or 10px when the card is under 750px wide. With the side panel open, the page viewer is only its header, below the steps |
 | Failed Attempts | The same layout, with failed steps |
 | All Steps | Trace rows separated by `border.row` lines |
 
@@ -223,7 +219,9 @@ States: default, hover, focus. Hover only darkens an unselected title. Focus out
 
 ### Page viewer `10:384`
 
-White fill, `radius.card`, 1.5px frame. The header is at least 46px tall with a `surface.subtle` fill: viewer badge, address in `caption`, `text.muted`, and Enlarge. The footer is at least 52px tall. The page scrolls between them.
+White fill, `radius.card`, 1.5px frame. The header and footer have a `surface.subtle` fill, and the page scrolls between them. The header is at least 46px tall: globe icon, site name in `caption-strong`, viewer badge, and "Show panel" in `caption`, `text.muted`. All of it opens the side panel, apart from Reset. The footer is at least 52px tall.
+
+With the side panel open, only the header is left, without the badge. It reads "Hide panel".
 
 | View | Frame | Footer |
 |---|---|---|
@@ -254,10 +252,6 @@ At least 52px tall, padding 4/14/4/8px, 6px gap: replay button, Previous, Next, 
 | Playing | Pause | Filled up to the current action | The current action |
 | Paused | Resume | Filled up to the current action | The current action |
 | Finished | Replay actions | All filled | The last action |
-
-### Enlarged page `10:855`
-
-Covers the whole app in white, padding 16/24/24/24px, 14px gap. The top row has the Back button and the step title in `title`. The page viewer fills the rest, without the Enlarge button. Page text grows from 15px to 17px.
 
 ## Recorded pages
 
@@ -291,8 +285,7 @@ Use [Lucide](https://lucide.dev/icons) for every interface icon, from the `lucid
 | copy, check, reply | 16 | 1.25 | Response actions, in `text.muted` |
 | paperclip | 16 | 1.25 | Attach, in `text.secondary` |
 | arrow-up | 16 | 1.25 | Send |
-| maximize-2 (expand) | 16 | 1.25 | Enlarge |
-| globe, arrow-left, reply (reply-small) | 14 | 1.25 | Browser tab, Back button, reply reference |
+| globe, reply (reply-small) | 14 | 1.25 | Browser tab and site name, reply reference |
 | file-text, file-image, file-archive | 16 | 1.25 | File cards, in `text.secondary` |
 | chevron-right, chevron-down | 12 | 1.5 | Closed and open disclosures |
 | chevron-left, chevron-right | 16 | 1.25 | Previous, Next |

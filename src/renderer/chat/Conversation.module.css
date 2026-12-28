@@ -2,10 +2,10 @@
   display: flex;
   height: 100dvh;
   min-height: 560px;
-  /* The live panel animates its width when the window is resized too. */
+  /* The side panel animates its width when the window is resized too. */
   overflow-x: clip;
 }
-/* Its main column and live panel join the shell's layout. */
+/* Its main column and side panels join the shell's layout. */
 .chat { display: contents; }
 .chat[hidden] { display: none; }
 .main {
