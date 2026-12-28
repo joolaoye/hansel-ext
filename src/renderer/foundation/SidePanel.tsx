@@ -9,8 +9,6 @@ export interface SidePanelView {
   readonly siteName: string
   readonly address: string
   readonly page: ReactNode
-  /** Beside the close button. */
-  readonly status?: ReactNode
   readonly footer?: ReactNode
 }
 
@@ -30,7 +28,6 @@ export function SidePanel({ label, view, onHide }: { label: string; view: SidePa
         <div className={styles.inner} role="region" aria-label={label}>
           <div className={styles.header}>
             <div className={styles.tab}><Icon icon={Globe} size={14} /><span>{shown.siteName}</span></div>
-            <div className={styles.status}>{shown.status}</div>
             <IconButton label="Hide panel" icon={<Icon icon={X} />} onClick={onHide} />
           </div>
           <div className={styles.addressBar}>

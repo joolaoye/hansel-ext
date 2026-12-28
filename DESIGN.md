@@ -180,6 +180,7 @@ rounded:
   tooltip: "{rounded.sm}"
   badge: "{rounded.sm}"
   control: "{rounded.sm}"
+  viewer-bar: "{rounded.lg}"
   panel: "{rounded.md}"
   card: "{rounded.md}"
   address: "{rounded.md}"
@@ -228,6 +229,8 @@ spacing:
     header-height: 52px
     address-bar-height: 46px
     viewer-footer-min-height: 52px
+    viewer-bar-min-height: 52px
+    viewer-bar-max-width: 520px
     conversation-max-width: 888px
     composer-max-width-new: 680px
     composer-row-min-height: 54px
@@ -549,19 +552,22 @@ components:
     textColor: "{colors.text.secondary}"
     typography: "{typography.caption}"
     height: "{spacing.size.viewer-footer-min-height}"
-  viewer-badge:
+  viewer-label:
     textColor: "{colors.text.muted}"
     typography: "{typography.caption}"
-  viewer-badge-exploring:
+  viewer-bar:
+    backgroundColor: "{colors.surface.default}"
+    textColor: "{colors.text.muted}"
+    typography: "{typography.caption-status}"
+    rounded: "{rounded.viewer-bar}"
+    width: "{spacing.size.viewer-bar-max-width}"
+    height: "{spacing.size.viewer-bar-min-height}"
+  reset-button:
     backgroundColor: "{colors.surface.inverse}"
     textColor: "{colors.text.on-fill}"
     typography: "{typography.caption-strong}"
-    rounded: "{rounded.badge}"
-  replay-controls:
-    backgroundColor: "{colors.surface.subtle}"
-    textColor: "{colors.text.muted}"
-    typography: "{typography.caption-status}"
-    height: "{spacing.size.viewer-footer-min-height}"
+    rounded: "{rounded.control}"
+    height: "{spacing.size.control-md}"
   replay-button:
     textColor: "{colors.text.default}"
     typography: "{typography.caption-strong}"
@@ -605,7 +611,7 @@ Three kinds of page must stay easy to tell apart:
 
 - **Agent’s view** is what the agent saw. Solid frame, plain label.
 - **Recorded result** is a response with no captured page. Solid frame, plain label.
-- **Your exploration** is a page the person has changed. Dashed near-black frame, dark badge, and a note that the recorded run is unchanged.
+- **Your exploration** is a page the person has changed. The bar under the page names it, says the recorded run is unchanged and offers a dark Reset button. In the card, the frame is dashed too.
 
 The recorded websites have their own look, with serif type and dark green or other journal colors. That styling is content, not product design.
 
@@ -665,16 +671,16 @@ The app fills the window, with a minimum height of 560px. From left to right it 
 
 The interface is flat. Borders and pale fills separate regions.
 
-- Two things have an elevation shadow: the composer, `0 2px 10px rgba(23, 25, 28, 0.05)`, and the search dialog, `0 24px 64px rgba(23, 25, 28, 0.22)`.
+- Three things have an elevation shadow: the composer and the bar under a recorded page, `0 2px 10px rgba(23, 25, 28, 0.05)`, and the search dialog, `0 24px 64px rgba(23, 25, 28, 0.22)`.
 - Evidence highlights are drawn as shadows but do not suggest height. Buttons get a 3px white gap and a 3px blue ring. Rows and counts get a tight 2px ring.
 
 ## Shapes
 
 Corners use one scale: 4, 8, 12, 16 and 20px, plus fully round. Components use a role that points to a step.
 
-- **8px**: icon buttons, replay button, browser tab, viewer badge, citation, tooltip, file icon tile.
+- **8px**: icon buttons, replay button, browser tab, Reset button, citation, tooltip, file icon tile.
 - **12px**: sidebar items, search rows, file cards, disclosure triggers, detail panels, preview card, timeline step, page viewer, browser address field.
-- **16px**: user message, activity trace and run card.
+- **16px**: user message, activity trace, run card and the bar under a page.
 - **20px**: composer and search dialog.
 - **Fully round**: Attach, Send, Stop, Remove reference, Remove file, reply reference, step markers and replay ticks.
 - **4px**: skeleton bars and search keys.
@@ -717,7 +723,7 @@ The front matter covers fill, text color, type, corner and size. It cannot expre
 - **Activity.** While the agent works, a disclosure labelled "Using browser" sits above a small live preview. After the run it reads "Visited 12 pages, 1 failed attempt".
 - **Run card.** Tabs for Evidence, Failed Attempts and All Steps. The first two pair a timeline with a page viewer. The third is a list of actions that open to show their results.
 - **Trace rows.** The activity trace and All Steps share one row: the action, then its arrow. Results stay in the details.
-- **Replay controls.** The button is always at least 130px wide, so Previous, Next, the ticks and the status text never move when its label changes.
+- **Viewer bar.** One card under the page holds the replay controls, or "Your exploration" and Reset. Its size never changes. The replay button is always at least 130px wide, so Previous, Next, the ticks and the status text never move when its label changes.
 - **Citations.** Numbered pale blue squares after a claim. Each opens the step that supports it.
 
 Hover is a muted gray fill. Disclosures, trace rows and unselected steps darken their text instead. Focus is a 2px blue outline, 2px away from the control. The composer and search inputs have no outline. Their text cursor shows the focus.

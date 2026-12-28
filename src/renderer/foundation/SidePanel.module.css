@@ -1,6 +1,6 @@
 /* The wrapper changes size. The contents keep theirs, so nothing reflows on the way. */
 .panel {
-  --panel-size: 48vw;
+  --panel-size: round(48vw, 1px);
   flex: none;
   width: 0;
   overflow: clip;
@@ -23,7 +23,7 @@
   gap: var(--space-12);
   padding: 0 var(--space-8) 0 var(--space-12);
 }
-.header button { color: var(--color-semantic-text-secondary); }
+.header button { margin-left: auto; color: var(--color-semantic-text-secondary); }
 .tab {
   min-width: 0;
   display: flex;
@@ -34,7 +34,6 @@
   background: var(--color-semantic-surface-muted);
 }
 .tab span, .address { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.status { flex: none; display: flex; align-items: center; gap: var(--space-12); margin-left: auto; }
 .addressBar {
   flex: 0 0 var(--size-address-bar-height);
   display: flex;

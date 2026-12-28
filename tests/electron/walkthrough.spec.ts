@@ -599,8 +599,13 @@ for (const condition of conditions) test(condition + ': the page moves to the si
   await inPanel('Pause').click()
   await inPanel('Next action').click()
   await expect(panel.getByRole('status').last()).toHaveText('Opened the article')
+  // The bar changes in place, so the page above it stays still. Only the bar names the exploration.
+  const bar = panel.getByRole('status').locator('..')
+  const before = await bar.boundingBox()
   await inPanel('References').click()
-  await expect(panel.getByText('Your exploration')).toBeVisible()
+  await expect(panel.getByText('Your exploration')).toHaveCount(1)
+  await expect(panel.getByRole('status')).toHaveText('Your exploration The recorded run is unchanged.')
+  expect(await bar.boundingBox()).toEqual(before)
 
   await inPanel('Hide panel').click()
   await expect(toggle).toBeFocused()
@@ -608,11 +613,12 @@ for (const condition of conditions) test(condition + ': the page moves to the si
   await expect(panel).toHaveCount(0)
   await expect(viewer(page).getByText('Your exploration')).toBeVisible()
   await expect(viewer(page).getByText('Dam Density and Spring Flood Peaks')).toBeVisible()
-  // All of the header opens the panel, apart from Reset.
-  await viewer(page).getByText('Your exploration').click({ force: true })
+  // All of the header opens the panel.
+  await viewer(page).getByText('Small Catchments').first().click({ force: true })
   await expect(panel.getByText('Your exploration')).toBeVisible()
   await inPanel('Reset to agent’s view').click()
   await expect(panel.getByRole('status').last()).toHaveText('3 actions recorded')
+  await expect(inPanel('Replay actions')).toBeFocused()
   await expect(panel.getByText('Your exploration')).toHaveCount(0)
 
   // Steps change the page in the panel. All Steps has no page, so the panel waits.

@@ -1,0 +1,63 @@
+.area { width: 100%; padding: var(--space-8) var(--space-12); }
+/* The same size in every state, so the page above stays still. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  max-width: var(--size-viewer-bar-max-width);
+  min-height: var(--size-viewer-bar-min-height);
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-8);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-divider);
+  border-radius: var(--radius-viewer-bar);
+  background: var(--color-semantic-surface-default);
+  box-shadow: var(--shadow-composer);
+}
+.controls { flex: none; display: flex; align-items: center; gap: var(--space-6); }
+.replay, .reset {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: var(--size-control-md);
+  gap: var(--space-8);
+  border-radius: var(--radius-control);
+  font: var(--typography-caption-strong);
+  white-space: nowrap;
+}
+.replay {
+  min-width: var(--size-replay-button-min-width);
+  padding: 0 var(--space-10);
+  color: var(--color-semantic-text-default);
+}
+.replay:hover { background: var(--color-semantic-surface-muted); }
+.reset {
+  padding: 0 var(--space-14);
+  background: var(--color-semantic-surface-inverse);
+  color: var(--color-semantic-text-on-fill);
+}
+.ticks {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-8) 0 var(--space-4);
+  flex: none;
+}
+.ticks span {
+  width: var(--space-18);
+  height: var(--space-4);
+  border-radius: var(--radius-tick);
+  background: var(--color-semantic-status-track);
+}
+.ticks span[data-played] { background: var(--color-semantic-status-progress); }
+.status {
+  color: var(--color-semantic-text-muted);
+  font: var(--typography-caption-status);
+  min-width: 0;
+  flex: 1 1 100px;
+}
+/* Beside the controls the status already has room. By itself it lines up with their label. */
+.status:first-child { padding-inline-start: var(--space-8); }
+.bar[data-exploring] .status { font: var(--typography-caption); }
+.status strong, .status > span { display: block; }
+.status strong { color: var(--color-semantic-text-default); font: var(--typography-caption-strong); }

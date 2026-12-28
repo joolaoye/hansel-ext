@@ -80,9 +80,9 @@ States: default, hover, current (`surface.current` fill), focus.
 
 18 by 4px, fully round. Played is `status.progress` and not played is `status.track`.
 
-### Viewer badge `5:226`
+### Viewer label `5:222`
 
-"Agent’s view" and "Recorded result" are plain `caption` in `text.muted`. "Your exploration" is `caption-strong` in `text.on-fill` on a `surface.inverse` fill, with `radius.badge` and padding 3/9px.
+"Agent’s view" or "Recorded result", in `caption`, `text.muted`.
 
 ## App shell
 
@@ -188,10 +188,10 @@ The page is drawn 640px wide and scaled down. An optional 2px `status.progress` 
 
 Shows the live browser during a run, and the run card’s page afterwards. 48% of the window, white, with a 1px `border.divider` on the left.
 
-- **Header, 52px:** the browser tab (`surface.muted` fill, `radius.control`, globe icon, name in `caption`) and Hide panel. The step is never named here, because the chat shows it. During an exploration, "Your exploration" and "Reset to agent’s view" sit before Hide panel.
+- **Header, 52px:** the browser tab (`surface.muted` fill, `radius.control`, globe icon, name in `caption`) and Hide panel. The step is never named here, because the chat shows it.
 - **Address bar, 46px:** `surface.subtle` fill, decorative back, forward and reload, and a white address field with `radius.address`.
 - **Page:** fills the rest.
-- **Footer, at least 52px:** `surface.subtle` fill. After a run it holds the replay controls. During one it appears only for a note, such as "Tamm 2021.pdf saved to Drive", in `caption`, `text.secondary`.
+- **Footer, at least 52px:** `surface.subtle` fill. After a run it holds the viewer bar. During one it appears only for a note, such as "Tamm 2021.pdf saved to Drive", in `caption`, `text.secondary`.
 
 ## Run card
 
@@ -219,16 +219,16 @@ States: default, hover, focus. Hover only darkens an unselected title. Focus out
 
 ### Page viewer `10:384`
 
-White fill, `radius.card`, 1.5px frame. The header and footer have a `surface.subtle` fill, and the page scrolls between them. The header is at least 46px tall: globe icon, site name in `caption-strong`, viewer badge, and "Show panel" in `caption`, `text.muted`. All of it opens the side panel, apart from Reset. The footer is at least 52px tall.
+White fill, `radius.card`, 1.5px frame. The header and footer have a `surface.subtle` fill, and the page scrolls between them. The header is at least 46px tall: globe icon, site name in `caption-strong`, viewer label, and "Show panel" in `caption`, `text.muted`. All of it opens the side panel. The footer holds the viewer bar.
 
-With the side panel open, only the header is left, without the badge. It reads "Hide panel".
+With the side panel open, only the header is left, without the label. It reads "Hide panel".
 
-| View | Frame | Footer |
+| View | Frame | Viewer bar |
 |---|---|---|
-| Agent’s view | Solid `border.frame` | Replay controls |
-| Recorded result | Solid `border.frame` | Replay controls |
+| Agent’s view | Solid `border.frame` | Replay |
+| Recorded result | Solid `border.frame` | Replay |
 | Result without replay | Solid `border.frame` | "No actions were captured for this attempt." |
-| Your exploration | Dashed `border.frame-exploring` | "You changed this page. The recorded run is unchanged." The header adds "Reset to agent’s view" |
+| Your exploration | Dashed `border.frame-exploring` | "Your exploration" and Reset. The header drops its label |
 
 ### Replay button `10:131`
 
@@ -242,9 +242,13 @@ At least 36px tall and `size.replay-button-min-width` (130px) wide, padding 0/10
 
 States: default, hover, focus.
 
-### Replay controls `10:188`
+### Viewer bar `10:188`
 
-At least 52px tall, padding 4/14/4/8px, 6px gap: replay button, Previous, Next, one tick per action 4px apart, then status text in `caption-status`, `text.muted`. Nothing beside the button moves when its label changes.
+A white card under the page, centered in the gray footer with 8/12px around it. Up to `size.viewer-bar-max-width` (520px) wide and at least `size.viewer-bar-min-height` (52px) tall, with a 1px `border.divider` outline, `radius.viewer-bar`, `shadow.composer` and padding 5/8px. It keeps its size and place in every state, so the page above stays still.
+
+- **Replay:** replay button, Previous, Next, one tick per action 4px apart, then status text in `caption-status`, `text.muted`. Nothing beside the button moves when its label changes.
+- **Your exploration:** the name in `caption-strong` over "The recorded run is unchanged." in `caption`, `text.muted`. At the right, "Reset to agent’s view" is a 36px `surface.inverse` button with `radius.control`, a `text.on-fill` label in `caption-strong` and a rotate-ccw icon.
+- **No actions:** only the note.
 
 | State | Button | Ticks | Status text |
 |---|---|---|---|
@@ -286,6 +290,7 @@ Use [Lucide](https://lucide.dev/icons) for every interface icon, from the `lucid
 | paperclip | 16 | 1.25 | Attach, in `text.secondary` |
 | arrow-up | 16 | 1.25 | Send |
 | globe, reply (reply-small) | 14 | 1.25 | Browser tab and site name, reply reference |
+| rotate-ccw | 14 | 1.25 | Reset to agent’s view |
 | file-text, file-image, file-archive | 16 | 1.25 | File cards, in `text.secondary` |
 | chevron-right, chevron-down | 12 | 1.5 | Closed and open disclosures |
 | chevron-left, chevron-right | 16 | 1.25 | Previous, Next |

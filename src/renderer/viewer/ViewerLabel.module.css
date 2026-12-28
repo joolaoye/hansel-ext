@@ -1,9 +1,0 @@
-.label { flex: none; color: var(--color-semantic-text-muted); font: var(--typography-caption); white-space: nowrap; }
-.label[data-exploring] {
-  padding: var(--space-3) var(--space-9);
-  border-radius: var(--radius-badge);
-  background: var(--color-semantic-surface-inverse);
-  color: var(--color-semantic-text-on-fill);
-  font: var(--typography-caption-strong);
-}
-.reset { flex: none; }

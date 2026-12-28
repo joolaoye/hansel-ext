@@ -8,10 +8,9 @@ import type { Tab } from '../../shared/study'
 import { timing } from '../chat/timing'
 import { TraceList, TraceRow } from '../chat/TraceRow'
 import { Icon } from '../foundation/Icon'
-import { ReplayBar } from './ReplayBar'
 import styles from './RunCard.module.css'
 import { viewedPage } from './view'
-import { ResetButton, ViewerLabel } from './ViewerLabel'
+import { ViewerBar } from './ViewerBar'
 
 function tabCount(run: RunRecord, tab: Tab): number {
   const summary = counts(run)
@@ -141,16 +140,13 @@ export function RunCard({ run, tabs, state, dispatch, PageView, panelToggle }: R
         <div className={styles.viewerHeader}>
           <Icon icon={Globe} size={14} />
           <span className={styles.siteName}>{viewed.siteName}</span>
-          {!state.panel && (
-            <ViewerLabel exploring={exploring} recorded={viewed.frame.kind === 'result' ? 'Recorded result' : 'Agent’s view'} />
+          {!state.panel && !exploring && (
+            <span className={styles.viewerLabel}>{viewed.frame.kind === 'result' ? 'Recorded result' : 'Agent’s view'}</span>
           )}
-          <span className={styles.viewerActions}>
-            {exploring && !state.panel && <ResetButton dispatch={dispatch} />}
-            <button ref={panelToggle} type="button" className={styles.panelToggle}
-              onClick={() => dispatch({ type: 'toggle-panel' })}>
-              {state.panel ? 'Hide panel' : 'Show panel'}
-            </button>
-          </span>
+          <button ref={panelToggle} type="button" className={styles.panelToggle}
+            onClick={() => dispatch({ type: 'toggle-panel' })}>
+            {state.panel ? 'Hide panel' : 'Show panel'}
+          </button>
         </div>
         {!state.panel && (
           <>
@@ -159,7 +155,7 @@ export function RunCard({ run, tabs, state, dispatch, PageView, panelToggle }: R
                 controls={state.exploration}
                 onControl={(control, value) => dispatch({ type: 'explore', control, value })} />
             </div>
-            <div className={styles.viewerFooter}><ReplayBar step={viewed.step} state={state} dispatch={dispatch} /></div>
+            <div className={styles.viewerFooter}><ViewerBar step={viewed.step} state={state} dispatch={dispatch} /></div>
           </>
         )}
       </div>

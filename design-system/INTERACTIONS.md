@@ -105,14 +105,14 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 
 ### Exploration
 
-- Using a control on a recorded page pauses playback and starts an exploration. The frame in the card becomes dashed, the badge reads "Your exploration", a reset button appears, and a note replaces the replay controls.
-- "Reset to agent’s view" discards the exploration. Evidence returns to the step’s final recorded page and highlights. Failed Attempts returns to the exact paused action. Neither changes the recording.
+- Using a control on a recorded page pauses playback and starts an exploration. In the bar under the page, "Your exploration" and "Reset to agent’s view" take the place of the replay controls. The frame in the card becomes dashed.
+- "Reset to agent’s view" discards the exploration. Evidence returns to the step’s final recorded page and highlights. Failed Attempts returns to the exact paused action. Neither changes the recording. The focus moves to the replay button.
 - The article’s Download PDF, organization and tab controls can be used. Links on the other recorded pages are shown but do nothing.
 - Download PDF and choosing an organization both end in a notice, because the viewer is not connected to a real site.
 
 ### Side panel
 
-- "Show panel" moves the page and its replay controls to the side panel. The card keeps the steps and "Hide panel", so the page is never shown twice.
+- "Show panel" moves the page and the bar under it to the side panel. The card keeps the steps and "Hide panel", so the page is never shown twice.
 - The replay position, exploration and Reset carry over both ways.
 - Selecting a step, or following a link to one, changes the page in the panel.
 - The panel stays open between Evidence and Failed Attempts. It slides away in All Steps, which has no page, and while the card is collapsed. It comes back afterwards.
@@ -172,7 +172,7 @@ In Evidence, rings mark what the agent read before playback and on the last acti
 ## Accessibility
 
 - Give every button and input an accessible name. Icon buttons use their action, such as "Previous action".
-- Announce Thinking, the viewer badge, the replay status and the copy result with `role="status"`. Use `aria-live="polite"` on the acknowledgment and the activity trace.
+- Announce Thinking, the viewer bar’s status and the copy result with `role="status"`. Use `aria-live="polite"` on the acknowledgment and the activity trace.
 - Use `aria-expanded` on disclosures, `aria-current` on the current chat and timeline step, and `aria-selected` on tabs.
 - Hide the decorative browser buttons from assistive technology.
 - Never use color as the only sign of failure.
